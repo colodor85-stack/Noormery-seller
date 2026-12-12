@@ -326,7 +326,7 @@
           Alta de Vendedor
         </span>
         <h2 class="text-xl font-extrabold tracking-tight mt-2">Crea tu cuenta de vendedor</h2>
-        <p class="text-xs text-[#6b7280] mt-1">Configura tu tienda, tipo de vendedor y datos fiscales.</p>
+        <p class="text-xs text-[#6b7280] mt-1">Configura tu tienda, ubicación, tipo de vendedor y datos fiscales.</p>
 
         <div id="register-error" class="hidden mt-3 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
 
@@ -342,6 +342,26 @@
           <div>
             <label for="reg-store-name" class="block text-xs font-bold text-gray-800 mb-1">Nombre comercial de la tienda *</label>
             <input id="reg-store-name" type="text" required placeholder="Ej. Miramar" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reg-country" class="block text-xs font-bold text-gray-800 mb-1">País *</label>
+              <select id="reg-country" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#f97316]">
+                <option value="España" selected>España</option>
+                <option value="Portugal">Portugal</option>
+                <option value="Francia">Francia</option>
+                <option value="Alemania">Alemania</option>
+                <option value="Italia">Italia</option>
+                <option value="Reino Unido">Reino Unido</option>
+                <option value="Marruecos">Marruecos</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div>
+              <label for="reg-province" class="block text-xs font-bold text-gray-800 mb-1">Provincia *</label>
+              <input id="reg-province" type="text" required placeholder="Ej. Girona" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -610,16 +630,24 @@
             <div id="fiscal-type" class="font-extrabold text-sm text-gray-900 mt-0.5">Autónomos / Empresas</div>
           </div>
           <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="text-gray-500 font-semibold">País</div>
+            <div id="fiscal-country" class="font-extrabold text-sm text-gray-900 mt-0.5">••••••••</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="text-gray-500 font-semibold">Provincia</div>
+            <div id="fiscal-province" class="font-extrabold text-sm text-gray-900 mt-0.5">••••••••</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <div class="text-gray-500 font-semibold">NIF / CIF</div>
-            <div id="fiscal-nif" class="font-extrabold text-sm text-gray-900 mt-0.5">•••••••</div>
+            <div id="fiscal-nif" class="font-extrabold text-sm text-gray-900 mt-0.5">••••••••</div>
           </div>
           <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <div class="text-gray-500 font-semibold">Teléfono</div>
-            <div id="fiscal-phone" class="font-extrabold text-sm text-gray-900 mt-0.5">•••••••</div>
+            <div id="fiscal-phone" class="font-extrabold text-sm text-gray-900 mt-0.5">••••••••</div>
           </div>
           <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <div class="text-gray-500 font-semibold">IBAN</div>
-            <div id="fiscal-iban" class="font-extrabold text-sm text-gray-900 mt-0.5">•••••••</div>
+            <div id="fiscal-iban" class="font-extrabold text-sm text-gray-900 mt-0.5">••••••••</div>
           </div>
         </div>
       </section>
@@ -713,6 +741,9 @@
     const loginInfo = document.getElementById("login-info");
     const registerError = document.getElementById("register-error");
 
+    const regCountrySelect = document.getElementById("reg-country");
+    const regProvinceInput = document.getElementById("reg-province");
+
     const productFormBox = document.getElementById("product-form-box");
     const btnAddProduct = document.getElementById("btn-add-product");
     const btnCancelProduct = document.getElementById("btn-cancel-product");
@@ -741,6 +772,15 @@
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "") || "tienda";
     }
+
+    function syncProvinceRequirement() {
+      const isSpain = regCountrySelect.value === "España";
+      regProvinceInput.required = isSpain;
+      regProvinceInput.placeholder = isSpain ? "Ej. Girona" : "Provincia / Estado / Región";
+    }
+
+    regCountrySelect.addEventListener("change", syncProvinceRequirement);
+    syncProvinceRequirement();
 
     function showAuthView(mode) {
       authShell.classList.remove("hidden");
@@ -859,6 +899,8 @@
       try {
         const sellerType = document.getElementById("reg-seller-type").value;
         const storeName = document.getElementById("reg-store-name").value.trim();
+        const country = regCountrySelect.value;
+        const province = regProvinceInput.value.trim();
         const nif = document.getElementById("reg-nif").value.trim().toUpperCase();
         const phone = document.getElementById("reg-phone").value.trim();
         const iban = document.getElementById("reg-iban").value.trim().toUpperCase();
@@ -872,6 +914,8 @@
           sellerType,
           storeName,
           storeSlug: slugify(storeName),
+          country,
+          province,
           nif,
           phone,
           iban,
@@ -913,6 +957,8 @@
         const data = snap.exists() ? snap.data() : {
           storeName: user.email.split("@")[0],
           storeSlug: slugify(user.email.split("@")[0]),
+          country: "España",
+          province: "",
           nif: "",
           phone: "",
           iban: "",
@@ -935,7 +981,10 @@
       if (!currentSeller) return;
       const storeName = currentSeller.storeName || "Mi Tienda";
       const nif = currentSeller.nif || "SIN-NIF";
-      document.getElementById("header-store-meta").textContent = `${storeName} · ${nif}`;
+      const locationText = [currentSeller.province, currentSeller.country].filter(Boolean).join(", ");
+      document.getElementById("header-store-meta").textContent = locationText
+        ? `${storeName} · ${locationText} · ${nif}`
+        : `${storeName} · ${nif}`;
       document.getElementById("badge-store-pill").textContent = storeName;
 
       const mask = (val) => {
@@ -943,6 +992,8 @@
         return fiscalMasked ? "••••••••" : val;
       };
       document.getElementById("fiscal-type").textContent = currentSeller.sellerType || "Autónomos / Empresas";
+      document.getElementById("fiscal-country").textContent = mask(currentSeller.country);
+      document.getElementById("fiscal-province").textContent = mask(currentSeller.province);
       document.getElementById("fiscal-nif").textContent = mask(currentSeller.nif);
       document.getElementById("fiscal-phone").textContent = mask(currentSeller.phone);
       document.getElementById("fiscal-iban").textContent = mask(currentSeller.iban);
@@ -1148,6 +1199,8 @@
           sellerId: currentSeller.uid,
           storeName: currentSeller.storeName || brand,
           storeSlug: currentSeller.storeSlug || slugify(currentSeller.storeName || brand),
+          sellerCountry: currentSeller.country || "",
+          sellerProvince: currentSeller.province || "",
           title,
           name: title,
           brand,
