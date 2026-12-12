@@ -763,6 +763,8 @@
     let fiscalMasked = true;
     let unsubscribeSellerProducts = null;
     let unsubscribePublicFeed = null;
+    let sellerOrders = [];
+    let unsubscribeSellerOrders = null;
 
     function slugify(text) {
       return String(text || "tienda")
@@ -940,6 +942,10 @@
         unsubscribeSellerProducts();
         unsubscribeSellerProducts = null;
       }
+      if (unsubscribeSellerOrders) {
+        unsubscribeSellerOrders();
+        unsubscribeSellerOrders = null;
+      }
       await signOut(auth);
     });
 
@@ -972,6 +978,7 @@
         renderSellerProfile();
         showDashboardView();
         subscribeSellerProducts(user.uid);
+        subscribeSellerOrders(user.uid);
       } catch (err) {
         console.error("Error cargando perfil:", err);
       }
@@ -1319,6 +1326,67 @@
         productsList.appendChild(card);
       });
     }
+    // Escucha en tiempo real y renderizado de pedidos del vendedor
+function subscribeSellerOrders(sellerId) {
+  if (unsubscribeSellerOrders) unsubscribeSellerOrders();
+  const q = query(collection(db, "orders"), where("sellerId", "==", sellerId));
+  unsubscribeSellerOrders = onSnapshot(q, (snap) => {
+    sellerOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const badge = document.getElementById("tab-count-pedidos");
+    if (badge) badge.textContent = String(sellerOrders.length);
+    renderSellerOrders();
+  });
+  }
+
+function renderSellerOrders() {
+  const ordersList = document.getElementById("orders-list");
+  if (!ordersList) return;
+
+  if (!sellerOrders.length) {
+    ordersList.innerHTML = `
+      <div class="p-4 rounded-xl border border-gray-200 text-xs text-gray-600">
+        No hay pedidos registrados todavía para tu tienda.
+      </div>`;
+    return;
+  }
+  const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
+
+  ordersList.innerHTML = sellerOrders.map((ord) => {
+    const estadoActual = ord.status || "Preparando";
+    const total = Number(ord.total || 0).toFixed(2);
+    const itemsHtml = Array.isArray(ord.items)
+      ? ord.items.map((it) => `<li>${it.title || it.name || "Producto"} × ${it.qty || 1} (${Number(it.price || 0).toFixed(2)} €)</li>`).join("")
+      : `<li>${ord.productTitle || "Artículo"} × ${ord.qty || 1}</li>`;
+
+    const botonesEstado = etapas.map((etapa) => {
+      const activo = etapa === estadoActual;
+      return `<button type="button" data-order-id="${ord.id}" data-next-status="${etapa}"
+        class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${activo ? "bg-[#f97316] text-white border-[#f97316]" : "bg-white text-gray-700 border-gray-300"}">
+        ${etapa}
+      </button>`;
+    }).join("");
+    return `
+      <article class="p-4 rounded-xl border border-gray-200 bg-white space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-extrabold text-sm text-[#111827]">Pedido #${ord.orderNumber || ord.id.slice(0, 6).toUpperCase()}</div>
+          <span class="text-xs font-black text-[#f97316]">${total} €</span>
+        </div>
+        <div class="text-xs text-gray-500">Cliente: ${ord.customerName || ord.customerEmail || "Cliente online"}</div>
+        <ul class="text-xs text-gray-700 list-disc pl-4 space-y-0.5">${itemsHtml}</ul>
+        <div class="pt-2 flex flex-wrap gap-1.5">${botonesEstado}</div>
+      </article>`;
+  }).join("");
+  ordersList.querySelectorAll("[data-order-id]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const orderId = btn.getAttribute("data-order-id");
+      const nextStatus = btn.getAttribute("data-next-status");
+      await updateDoc(doc(db, "orders", orderId), {
+        status: nextStatus,
+        updatedAt: serverTimestamp()
+      });
+    });
+  });
+}
 
     // Feed público separado para que tu archivo de tienda online lea los productos en vivo
     function subscribePublicStoreFeed() {
