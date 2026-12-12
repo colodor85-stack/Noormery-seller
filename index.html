@@ -9,22 +9,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* =========================================================================
-       DESIGN TOKENS & CUSTOM STYLES — NOORMERY.ES SELLER CENTER
-       ========================================================================= */
     :root {
       --bg-page: #f3f4f6;
       --bg-card: #ffffff;
-      --bg-dark: #111827;
-      --bg-dark-2: #1f2937;
+      --bg-dark: #0f172a;
+      --bg-dark-2: #1e293b;
       --text-main: #111827;
       --text-muted: #6b7280;
       --orange: #f97316;
       --orange-hover: #ea580c;
       --orange-soft: #fff7ed;
       --border-light: #e5e7eb;
-      --ok: #15803d;
-      --danger: #dc2626;
     }
 
     * {
@@ -49,36 +44,29 @@
       display: none !important;
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
     .nm-swipe-stage {
       position: relative;
       width: 100%;
-      height: 196px;
-      background: #111827;
+      height: 190px;
+      background: #0f172a;
       border-radius: 12px;
       overflow: hidden;
-      touch-action: pan-y pinch-zoom;
-      user-select: none;
     }
 
     .nm-swipe-track {
       display: flex;
       width: 100%;
       height: 100%;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
     }
 
     .nm-swipe-slide {
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
+      scroll-snap-align: start;
     }
 
     .nm-swipe-slide img {
@@ -86,45 +74,57 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      pointer-events: none;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#f3f4f6] text-[#111827]">
 
-  <!-- =======================================================================
-       1. UNAUTHENTICATED VIEW: LOGIN SCREEN (DEFAULT) & REGISTER SCREEN
-       ======================================================================= -->
+  <!-- =====================================================================
+       1. VISTA NO AUTENTICADA: PORTADA + LOGIN + VENTAJAS + FAQ + REGISTRO
+       ===================================================================== -->
   <div id="auth-shell" class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-40 bg-[#111827] text-white border-b border-gray-800 px-4 py-3">
-      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-        <div class="flex items-center gap-2.5 min-w-0">
+    <!-- Barra superior estilo captura -->
+    <div class="bg-[#e5e7eb] border-b border-gray-300 px-3 py-2 text-xs font-semibold text-gray-800">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 truncate">
+          <button type="button" id="btn-top-back" class="text-base font-bold px-1.5 py-0.5 rounded hover:bg-gray-300/60 cursor-pointer" title="Volver al inicio">
+            ←
+          </button>
+          <span class="truncate font-semibold">NoorMery.es — Seller Center</span>
+        </div>
+        <a id="link-open-store" href="tienda.html" target="_blank" rel="noopener" class="shrink-0 text-[11px] font-bold text-[#ea580c] hover:underline">
+          Ver tienda online ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Header oscuro principal -->
+    <header class="sticky top-0 z-40 bg-[#0b1220] text-white border-b border-slate-800 px-4 py-3">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <button type="button" id="btn-brand-home" class="flex items-center gap-2.5 text-left min-w-0 cursor-pointer">
           <div class="w-9 h-9 rounded-xl bg-[#f97316] text-white font-black text-sm flex items-center justify-center shrink-0">
             NM
           </div>
           <div class="leading-tight truncate">
-            <div class="font-extrabold text-sm sm:text-base tracking-tight">
-              NoorMery<span class="text-[#f97316]">.es</span>
+            <div class="font-extrabold text-sm sm:text-base tracking-tight truncate">
+              NoorMe<span class="text-[#f97316]">ry.es</span>
             </div>
-            <div class="text-[11px] font-semibold text-gray-400">Seller Center</div>
+            <div class="text-[11px] font-medium text-slate-400 truncate">Seller Center</div>
           </div>
-        </div>
+        </button>
 
         <div class="flex items-center gap-2 shrink-0">
-          <span class="hidden sm:inline-flex items-center text-xs font-semibold text-gray-300 bg-[#1f2937] border border-gray-700 px-3 py-1.5 rounded-full">
-            España · ES
-          </span>
           <button
             type="button"
             id="btn-header-login"
-            class="bg-[#1f2937] hover:bg-gray-700 border border-gray-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full transition cursor-pointer"
+            class="bg-[#162033] hover:bg-[#1e2c46] border border-slate-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full transition cursor-pointer"
           >
             Iniciar sesión
           </button>
           <button
             type="button"
             id="btn-header-register"
-            class="bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition shadow-sm cursor-pointer"
+            class="bg-[#f97316] hover:bg-[#ea580c] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition cursor-pointer"
           >
             Registrarse
           </button>
@@ -132,307 +132,538 @@
       </div>
     </header>
 
-    <!-- SCREEN A: LOGIN SCREEN -->
+    <!-- PANTALLA PRINCIPAL (PORTADA + PASOS + LOGIN + VENTAJAS + FAQ) -->
     <main id="screen-login" class="flex-1">
-      <section class="bg-[#111827] text-white px-4 py-10 sm:py-14 border-b border-gray-800">
-        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <!-- Left Editorial Column -->
-          <div class="lg:col-span-6 space-y-5">
-            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#f97316] bg-[#1f2937] border border-gray-700 px-3 py-1.5 rounded-full">
-              Portal Exclusivo Vendedores
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
-              Gestiona tu tienda y catálogo en <span class="text-[#f97316]">NoorMery.es</span>
-            </h1>
-            <p class="text-gray-300 text-sm sm:text-base max-w-xl">
-              Accede a tu espacio independiente de vendedor para publicar productos, controlar stock, revisar precios y administrar pedidos en toda España.
-            </p>
-            <div class="grid grid-cols-3 gap-3 pt-2 max-w-md">
-              <div class="bg-[#1f2937] border border-gray-800 rounded-xl p-3">
-                <div class="text-lg font-black text-white">0 €</div>
-                <div class="text-[11px] text-gray-400 font-medium">Alta de tienda</div>
-              </div>
-              <div class="bg-[#1f2937] border border-gray-800 rounded-xl p-3">
-                <div class="text-lg font-black text-[#f97316]">24/7</div>
-                <div class="text-[11px] text-gray-400 font-medium">Gestión activa</div>
-              </div>
-              <div class="bg-[#1f2937] border border-gray-800 rounded-xl p-3">
-                <div class="text-lg font-black text-white">ES</div>
-                <div class="text-[11px] text-gray-400 font-medium">Envíos nacionales</div>
-              </div>
+      <!-- Bloque oscuro superior -->
+      <section class="bg-[#0b1220] text-white px-4 pt-6 pb-8">
+        <div class="max-w-xl mx-auto space-y-5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">
+            NOORMERY.ES · SELLER CENTER · ESPAÑA · ES
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-[1.12]">
+            Vende tus productos en <span class="text-[#f97316]">NoorMery.es</span> con control total
+          </h1>
+
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Gestiona tu catálogo, datos fiscales privados, ingresos netos, retiradas a tu IBAN y seguimiento de pedidos en 4 etapas desde un espacio dedicado exclusivamente a vendedores.
+          </p>
+
+          <!-- Tarjetas de tiempos (1 MINUTO / 10 MINUTOS / 1 DÍA) -->
+          <div class="space-y-3 pt-1">
+            <div class="bg-[#151f32] border border-slate-800 rounded-2xl p-4">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">1 MINUTO</div>
+              <div class="text-base font-extrabold text-white mt-0.5">Crea tu cuenta</div>
+              <p class="text-xs text-slate-300 mt-1">Elige Particular o Autónomos / Empresas y valida tu acceso.</p>
+            </div>
+
+            <div class="bg-[#151f32] border border-slate-800 rounded-2xl p-4">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">10 MINUTOS</div>
+              <div class="text-base font-extrabold text-white mt-0.5">Verifica documentos</div>
+              <p class="text-xs text-slate-300 mt-1">Comprueba DNI/NIE/CIF en 2 caras, IBAN MOD-97 y Modelo 036/037.</p>
+            </div>
+
+            <div class="bg-[#151f32] border border-slate-800 rounded-2xl p-4">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">1 DÍA</div>
+              <div class="text-base font-extrabold text-white mt-0.5">Publica y gestiona</div>
+              <p class="text-xs text-slate-300 mt-1">Sube artículos, controla pedidos en 4 estados y retira tu saldo.</p>
             </div>
           </div>
 
-          <!-- Right Login Card -->
-          <div class="lg:col-span-6">
-            <div class="bg-white text-[#111827] rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200 max-w-md mx-auto">
-              <h2 class="text-xl font-extrabold tracking-tight">Iniciar sesión como vendedor</h2>
-              <p class="text-xs text-[#6b7280] mt-1">Introduce tu correo profesional y contraseña.</p>
+          <!-- Tarjeta blanca Iniciar sesión -->
+          <div id="login-card-box" class="bg-white text-[#111827] rounded-2xl p-5 sm:p-6 shadow-xl border border-gray-200 mt-4">
+            <h2 class="text-xl font-extrabold tracking-tight text-[#111827]">Iniciar sesión</h2>
+            <p class="text-xs text-[#6b7280] mt-1">Introduce tus credenciales de vendedor para entrar</p>
 
-              <div id="login-error" class="hidden mt-4 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+            <div id="login-error" class="hidden mt-3 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+            <div id="login-info" class="hidden mt-3 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5"></div>
 
-              <form id="form-login" class="mt-5 space-y-4">
-                <div>
-                  <label for="login-email" class="block text-xs font-bold text-gray-700 mb-1">Correo electrónico</label>
-                  <input
-                    id="login-email"
-                    type="email"
-                    required
-                    placeholder="vendedor@tutienda.es"
-                    class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"
-                  />
-                </div>
-                <div>
-                  <label for="login-password" class="block text-xs font-bold text-gray-700 mb-1">Contraseña</label>
+            <form id="form-login" class="mt-4 space-y-4">
+              <div>
+                <label for="login-email" class="block text-xs font-bold text-gray-800 mb-1.5">Correo electrónico</label>
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  placeholder="vendedor@correo.es"
+                  class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#f97316]"
+                />
+              </div>
+
+              <div>
+                <label for="login-password" class="block text-xs font-bold text-gray-800 mb-1.5">Contraseña</label>
+                <div class="relative">
                   <input
                     id="login-password"
                     type="password"
                     required
-                    placeholder="••••••••"
-                    class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"
+                    placeholder="Introduce tu contraseña"
+                    class="w-full rounded-xl border border-gray-300 pl-3.5 pr-16 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#f97316]"
                   />
+                  <button
+                    type="button"
+                    id="btn-toggle-login-pass"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-700 hover:text-[#f97316] cursor-pointer"
+                  >
+                    Mostrar
+                  </button>
                 </div>
-                <button
-                  type="submit"
-                  id="btn-submit-login"
-                  class="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-sm py-3 rounded-xl transition cursor-pointer"
-                >
-                  Entrar al Seller Center
-                </button>
-              </form>
+              </div>
 
-              <p class="text-xs text-center text-[#6b7280] mt-5">
-                ¿Aún no tienes cuenta de vendedor?
-                <button type="button" id="link-to-register" class="font-bold text-[#f97316] hover:underline cursor-pointer">
-                  Crear cuenta ahora
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  id="btn-forgot-password"
+                  class="text-xs font-bold text-[#ea580c] hover:underline cursor-pointer"
+                >
+                  ¿Olvidaste tu contraseña?
                 </button>
+              </div>
+
+              <button
+                type="submit"
+                id="btn-submit-login"
+                class="w-full bg-[#f97316] hover:bg-[#ea580c] active:scale-[0.99] text-white font-bold text-sm py-3 rounded-xl transition cursor-pointer"
+              >
+                Iniciar sesión
+              </button>
+            </form>
+
+            <p class="text-xs text-center text-[#6b7280] mt-4">
+              ¿Nuevo vendedor?
+              <button type="button" id="link-to-register" class="font-bold text-[#ea580c] hover:underline cursor-pointer">
+                Crea tu cuenta aquí
+              </button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección clara inferior: Ventajas de vender + Preguntas frecuentes -->
+      <section class="bg-[#f3f4f6] px-4 py-8">
+        <div class="max-w-xl mx-auto space-y-6">
+          <h2 class="text-xl font-black text-[#111827]">
+            Ventajas de vender en <span class="text-[#f97316]">NoorMery.es</span>
+          </h2>
+
+          <div class="space-y-3">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-2xs">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">CATÁLOGO FLEXIBLE</div>
+              <div class="text-base font-extrabold text-[#111827] mt-1">Tallas, colores y hasta 12 fotos</div>
+              <p class="text-xs text-[#6b7280] mt-1">
+                Escribe tallas y colores libres, añade ofertas opcionales, cupones y edita o elimina cuando quieras.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-2xs">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">PRIVACIDAD FISCAL</div>
+              <div class="text-base font-extrabold text-[#111827] mt-1">Datos ocultables con un clic</div>
+              <p class="text-xs text-[#6b7280] mt-1">
+                Protege tu NIF/CIF, teléfono, dirección e IBAN con ocultación instantánea (••••) en tu área privada.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-2xs">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">RETIRADAS CLARAS</div>
+              <div class="text-base font-extrabold text-[#111827] mt-1">Saldo neto y transferencias a IBAN</div>
+              <p class="text-xs text-[#6b7280] mt-1">
+                Retira Todo o un importe concreto a tu IBAN bancario verificado con registro transparente.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-2xs">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">SEGUIMIENTO EN 4 ETAPAS</div>
+              <div class="text-base font-extrabold text-[#111827] mt-1">Pedidos, email y PDF al vuelo</div>
+              <p class="text-xs text-[#6b7280] mt-1">
+                Avanza entre Preparado, Enviado, Camino reparto y Entregado, notifica al cliente y descarga su PDF.
               </p>
             </div>
           </div>
+
+          <!-- Preguntas frecuentes -->
+          <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs">
+            <h3 class="text-lg font-extrabold text-[#111827] mb-3">Preguntas frecuentes</h3>
+            <div class="divide-y divide-gray-200">
+              <div class="py-3">
+                <button type="button" data-faq="1" class="w-full flex items-center justify-between gap-3 text-left font-bold text-sm text-[#111827] cursor-pointer">
+                  <span>¿Qué documentos se piden al registrarse como Particular o Autónomos / Empresas?</span>
+                  <span class="text-[#f97316] text-lg font-extrabold">+</span>
+                </button>
+                <p id="faq-ans-1" class="hidden text-xs text-[#6b7280] mt-2">
+                  Se solicita DNI/NIE/CIF en 2 caras, IBAN MOD-97 para transferencias y, en caso de actividad económica/empresa, Modelo 036/037.
+                </p>
+              </div>
+
+              <div class="py-3">
+                <button type="button" data-faq="2" class="w-full flex items-center justify-between gap-3 text-left font-bold text-sm text-[#111827] cursor-pointer">
+                  <span>¿Cómo recupero mi contraseña si la he olvidado?</span>
+                  <span class="text-[#f97316] text-lg font-extrabold">+</span>
+                </button>
+                <p id="faq-ans-2" class="hidden text-xs text-[#6b7280] mt-2">
+                  Escribe tu correo en el campo de inicio de sesión y pulsa "¿Olvidaste tu contraseña?" para recibir el enlace de restablecimiento.
+                </p>
+              </div>
+
+              <div class="py-3">
+                <button type="button" data-faq="3" class="w-full flex items-center justify-between gap-3 text-left font-bold text-sm text-[#111827] cursor-pointer">
+                  <span>¿Cómo se calculan mis ingresos y retiradas en Finanzas?</span>
+                  <span class="text-[#f97316] text-lg font-extrabold">+</span>
+                </button>
+                <p id="faq-ans-3" class="hidden text-xs text-[#6b7280] mt-2">
+                  El saldo neto refleja las ventas completadas menos comisiones/retiradas registradas y permite solicitar transferencias totales o parciales a tu IBAN.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
-    <!-- SCREEN B: REGISTER SCREEN -->
-    <main id="screen-register" class="flex-1 hidden">
-      <section class="bg-[#111827] text-white px-4 py-10 sm:py-14 border-b border-gray-800">
-        <div class="max-w-md mx-auto bg-white text-[#111827] rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200">
-          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[#f97316] bg-[#fff7ed] px-2.5 py-1 rounded-full">
-            Nuevo Vendedor
-          </span>
-          <h2 class="text-xl font-extrabold tracking-tight mt-2">Registra tu tienda en NoorMery.es</h2>
-          <p class="text-xs text-[#6b7280] mt-1">Crea tu cuenta independiente de vendedor en menos de un minuto.</p>
+    <!-- PANTALLA DE REGISTRO DE VENDEDOR -->
+    <main id="screen-register" class="flex-1 hidden bg-[#0b1220] px-4 py-8">
+      <div class="max-w-md mx-auto bg-white text-[#111827] rounded-2xl p-6 shadow-xl border border-gray-200">
+        <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#f97316] bg-[#fff7ed] px-2.5 py-1 rounded-full">
+          Alta de Vendedor
+        </span>
+        <h2 class="text-xl font-extrabold tracking-tight mt-2">Crea tu cuenta de vendedor</h2>
+        <p class="text-xs text-[#6b7280] mt-1">Configura tu tienda, tipo de vendedor y datos fiscales.</p>
 
-          <div id="register-error" class="hidden mt-4 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+        <div id="register-error" class="hidden mt-3 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
 
-          <form id="form-register" class="mt-5 space-y-4">
-            <div>
-              <label for="register-store-name" class="block text-xs font-bold text-gray-700 mb-1">Nombre comercial de tu tienda</label>
-              <input
-                id="register-store-name"
-                type="text"
-                required
-                placeholder="Ej. Moda Madrid Studio"
-                class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"
-              />
-            </div>
-            <div>
-              <label for="register-phone" class="block text-xs font-bold text-gray-700 mb-1">Teléfono de contacto</label>
-              <input
-                id="register-phone"
-                type="tel"
-                required
-                placeholder="+34 600 000 000"
-                class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"
-              />
-            </div>
-            <div>
-              <label for="register-email" class="block text-xs font-bold text-gray-700 mb-1">Correo electrónico</label>
-              <input
-                id="register-email"
-                type="email"
-                required
-                placeholder="contacto@tutienda.es"
-                class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"
-              />
-            </div>
-            <div>
-              <label for="register-password" class="block text-xs font-bold text-gray-700 mb-1">Contraseña (mínimo 6 caracteres)</label>
-              <input
-                id="register-password"
-                type="password"
-                minlength="6"
-                required
-                placeholder="••••••••"
-                class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"
-              />
-            </div>
-            <button
-              type="submit"
-              id="btn-submit-register"
-              class="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-sm py-3 rounded-xl transition cursor-pointer"
-            >
-              Crear cuenta de vendedor
-            </button>
-          </form>
+        <form id="form-register" class="mt-4 space-y-3.5">
+          <div>
+            <label for="reg-seller-type" class="block text-xs font-bold text-gray-800 mb-1">Tipo de vendedor *</label>
+            <select id="reg-seller-type" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#f97316]">
+              <option value="Autónomos / Empresas">Autónomos / Empresas</option>
+              <option value="Particular">Particular</option>
+            </select>
+          </div>
 
-          <p class="text-xs text-center text-[#6b7280] mt-5">
-            ¿Ya tienes cuenta?
-            <button type="button" id="link-to-login" class="font-bold text-[#f97316] hover:underline cursor-pointer">
-              Inicia sesión aquí
-            </button>
-          </p>
-        </div>
-      </section>
+          <div>
+            <label for="reg-store-name" class="block text-xs font-bold text-gray-800 mb-1">Nombre comercial de la tienda *</label>
+            <input id="reg-store-name" type="text" required placeholder="Ej. Miramar" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reg-nif" class="block text-xs font-bold text-gray-800 mb-1">NIF / CIF *</label>
+              <input id="reg-nif" type="text" required placeholder="Ej. X5516140G" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+            <div>
+              <label for="reg-phone" class="block text-xs font-bold text-gray-800 mb-1">Teléfono *</label>
+              <input id="reg-phone" type="tel" required placeholder="+34 600 000 000" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-iban" class="block text-xs font-bold text-gray-800 mb-1">IBAN (MOD-97)</label>
+            <input id="reg-iban" type="text" placeholder="ES00 0000 0000 0000 0000 0000" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+          </div>
+
+          <div>
+            <label for="reg-email" class="block text-xs font-bold text-gray-800 mb-1">Correo electrónico *</label>
+            <input id="reg-email" type="email" required placeholder="vendedor@correo.es" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+          </div>
+
+          <div>
+            <label for="reg-password" class="block text-xs font-bold text-gray-800 mb-1">Contraseña (mín. 6 caracteres) *</label>
+            <input id="reg-password" type="password" minlength="6" required placeholder="••••••••" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+          </div>
+
+          <button type="submit" id="btn-submit-register" class="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-sm py-3 rounded-xl transition cursor-pointer">
+            Crear cuenta de vendedor
+          </button>
+        </form>
+
+        <p class="text-xs text-center text-[#6b7280] mt-4">
+          ¿Ya tienes cuenta?
+          <button type="button" id="link-to-login" class="font-bold text-[#ea580c] hover:underline cursor-pointer">
+            Iniciar sesión
+          </button>
+        </p>
+      </div>
     </main>
   </div>
 
-  <!-- =======================================================================
-       2. AUTHENTICATED VIEW: SELLER CENTER DASHBOARD (INDEPENDENT FILE)
-       ======================================================================= -->
-  <div id="dashboard-shell" class="hidden min-h-screen flex flex-col">
-    <!-- Top Dashboard Header -->
-    <header class="sticky top-0 z-40 bg-[#111827] text-white border-b border-gray-800 px-4 py-3">
-      <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-[#f97316] text-white font-black text-sm flex items-center justify-center shrink-0">
-            NM
-          </div>
-          <div class="leading-tight truncate">
-            <div class="font-extrabold text-sm sm:text-base tracking-tight truncate" id="header-store-name">
-              Mi Tienda · Seller Center
+  <!-- =====================================================================
+       2. VISTA AUTENTICADA: SELLER CENTER CON PESTAÑAS (PANEL, FISCAL, FINANZAS, PEDIDOS)
+       ===================================================================== -->
+  <div id="dashboard-shell" class="hidden min-h-screen flex flex-col bg-[#f3f4f6]">
+    <div class="bg-[#e5e7eb] border-b border-gray-300 px-3 py-2 text-xs font-semibold text-gray-800">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <span class="truncate font-semibold">NoorMery.es — Seller Center</span>
+        <a href="tienda.html" target="_blank" rel="noopener" class="shrink-0 text-[11px] font-bold text-[#ea580c] hover:underline">
+          Abrir tienda online ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Tarjeta oscura superior de tienda -->
+    <header class="bg-[#0b1220] text-white border-b border-slate-800">
+      <div class="max-w-3xl mx-auto px-4 pt-4 pb-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-[#f97316] text-white font-black text-base flex items-center justify-center shrink-0">
+              NM
             </div>
-            <div class="text-[11px] font-semibold text-gray-400 truncate" id="header-seller-email">
-              vendedor@noormery.es
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm sm:text-base tracking-tight truncate">
+                NoorMe<span class="text-[#f97316]">ry.es</span> · Seller Center
+              </div>
+              <div class="text-xs text-slate-300 truncate" id="header-store-meta">
+                Miramar · X5516140G
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            id="btn-open-new-product"
-            class="bg-[#f97316] hover:bg-[#ea580c] text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full transition cursor-pointer"
-          >
-            + Nuevo producto
-          </button>
+        <div class="flex items-center gap-2 mt-4 pb-4">
+          <span id="badge-store-pill" class="bg-[#162033] border border-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-full truncate max-w-[180px]">
+            Miramar
+          </span>
           <button
             type="button"
             id="btn-logout"
-            class="bg-[#1f2937] hover:bg-gray-700 border border-gray-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full transition cursor-pointer"
+            class="bg-[#162033] hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-4 py-2 rounded-full transition cursor-pointer"
           >
-            Salir
+            Cerrar sesión
           </button>
         </div>
+
+        <!-- Barra de pestañas con línea inferior naranja -->
+        <nav class="flex items-center justify-between gap-1 overflow-x-auto border-t border-slate-800 pt-2">
+          <button type="button" data-tab="panel" class="nm-tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold text-white border-b-2 border-[#f97316] cursor-pointer shrink-0">
+            <span>Panel</span>
+            <span id="tab-count-panel" class="bg-[#f97316] text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+          </button>
+
+          <button type="button" data-tab="fiscal" class="nm-tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold text-slate-300 hover:text-white border-b-2 border-transparent cursor-pointer shrink-0">
+            <span>Fiscal</span>
+          </button>
+
+          <button type="button" data-tab="finanzas" class="nm-tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold text-slate-300 hover:text-white border-b-2 border-transparent cursor-pointer shrink-0">
+            <span>Finanzas</span>
+          </button>
+
+          <button type="button" data-tab="pedidos" class="nm-tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold text-slate-300 hover:text-white border-b-2 border-transparent cursor-pointer shrink-0">
+            <span>Pedidos</span>
+            <span id="tab-count-pedidos" class="bg-[#f97316] text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
       </div>
     </header>
 
-    <!-- Main Dashboard Content -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-      <!-- KPI Cards -->
-      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-          <div class="text-xs font-semibold text-[#6b7280]">Productos publicados</div>
-          <div class="text-2xl font-black text-[#111827] mt-1" id="stat-total-products">0</div>
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 space-y-5">
+      <!-- ==================== PESTAÑA 1: PANEL DE PRODUCTOS ==================== -->
+      <section id="tab-panel" class="space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs">
+          <h1 class="text-xl font-black text-[#111827]">Panel de productos</h1>
+          <p class="text-xs text-[#6b7280] mt-1">
+            Añade, edita o elimina tus productos con tallas y colores libres.
+          </p>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-add-product"
+              class="bg-[#f97316] hover:bg-[#ea580c] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              + Añadir producto
+            </button>
+            <button
+              type="button"
+              id="btn-cancel-product"
+              class="hidden bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              Cancelar
+            </button>
+          </div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-          <div class="text-xs font-semibold text-[#6b7280]">Unidades en stock</div>
-          <div class="text-2xl font-black text-[#111827] mt-1" id="stat-total-stock">0</div>
+
+        <!-- Formulario completo igual a las capturas -->
+        <div id="product-form-box" class="hidden bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs">
+          <h2 id="product-form-title" class="text-lg font-extrabold text-[#111827] mb-3">Nuevo producto</h2>
+
+          <form id="form-product" class="space-y-4">
+            <input type="hidden" id="prod-id" />
+
+            <div>
+              <label for="prod-name" class="block text-xs font-bold text-gray-800 mb-1">Nombre del producto *</label>
+              <input id="prod-name" type="text" required placeholder="Ej. Chaqueta Técnica" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <label for="prod-brand" class="block text-xs font-bold text-gray-800 mb-1">Marca *</label>
+              <input id="prod-brand" type="text" required placeholder="Ej. NoorWear" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <label for="prod-category" class="block text-xs font-bold text-gray-800 mb-1">Categoría *</label>
+              <select id="prod-category" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#f97316]">
+                <option value="Moda">Moda</option>
+                <option value="Calzado">Calzado</option>
+                <option value="Hogar">Hogar</option>
+                <option value="Electrónica">Electrónica</option>
+                <option value="Belleza">Belleza</option>
+                <option value="Accesorios">Accesorios</option>
+                <option value="Deporte">Deporte</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="prod-stock" class="block text-xs font-bold text-gray-800 mb-1">Stock *</label>
+              <input id="prod-stock" type="number" min="0" required value="10" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <label for="prod-price" class="block text-xs font-bold text-gray-800 mb-1">Precio (€) *</label>
+              <input id="prod-price" type="number" step="0.01" min="0" required placeholder="59.00" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <label for="prod-sale-price" class="block text-xs font-bold text-gray-800 mb-1">Precio de oferta (€) <span class="font-normal text-gray-500">(opcional)</span></label>
+              <input id="prod-sale-price" type="number" step="0.01" min="0" placeholder="44.90" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <label for="prod-coupon" class="block text-xs font-bold text-gray-800 mb-1">Cupón <span class="font-normal text-gray-500">(opcional)</span></label>
+              <input id="prod-coupon" type="text" placeholder="Ej. ENVIO5" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <label for="prod-description" class="block text-xs font-bold text-gray-800 mb-1">Descripción</label>
+              <textarea id="prod-description" rows="3" placeholder="Detalles del producto..." class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"></textarea>
+            </div>
+
+            <div>
+              <label for="prod-sizes" class="block text-xs font-bold text-gray-800 mb-1">Tallas (texto libre)</label>
+              <input id="prod-sizes" type="text" placeholder="Ej. XS, S, M, L, XL o 37, 38, 39, 40" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <label for="prod-colors" class="block text-xs font-bold text-gray-800 mb-1">Colores (texto libre)</label>
+              <input id="prod-colors" type="text" placeholder="Ej. Negro, Burdeos, Camel, Oliva" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="prod-files" class="text-xs font-bold text-gray-800">Fotos del producto (hasta 12)</label>
+                <span id="prod-photos-counter" class="text-xs font-semibold text-gray-600">0 / 12 fotos</span>
+              </div>
+
+              <div class="flex items-center gap-3 rounded-xl border border-gray-300 bg-white p-2.5">
+                <button type="button" id="btn-choose-files" class="bg-[#0b1220] hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shrink-0 cursor-pointer">
+                  Elegir archivos
+                </button>
+                <span id="prod-files-label" class="text-xs text-gray-500 truncate">Ningún archivo seleccionado</span>
+                <input id="prod-files" type="file" accept="image/*" multiple class="hidden" />
+              </div>
+
+              <div id="prod-photos-preview" class="mt-2.5 grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-800 cursor-pointer">
+                <input id="prod-publish-online" type="checkbox" checked class="rounded border-gray-300 text-[#f97316] focus:ring-[#f97316]" />
+                <span>Publicar online en la tienda</span>
+              </label>
+            </div>
+
+            <button type="submit" id="btn-save-product" class="w-full sm:w-auto bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-sm px-6 py-3 rounded-xl transition cursor-pointer">
+              Guardar producto
+            </button>
+          </form>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-          <div class="text-xs font-semibold text-[#6b7280]">Activos en catálogo</div>
-          <div class="text-2xl font-black text-[#15803d] mt-1" id="stat-active-products">0</div>
+
+        <!-- Estado vacío igual a la captura -->
+        <div id="products-empty-card" class="bg-white rounded-2xl p-8 text-center border border-gray-200 shadow-2xs">
+          <div class="text-sm font-extrabold text-[#111827]">No tienes productos creados todavía</div>
+          <p class="text-xs text-[#6b7280] mt-1">
+            Pulsa <span class="font-bold text-gray-800">+ Añadir producto</span> para crear tu primer artículo.
+          </p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-          <div class="text-xs font-semibold text-[#6b7280]">Estado de cuenta</div>
-          <div class="text-sm font-extrabold text-[#f97316] mt-2">Vendedor Verificado</div>
-        </div>
+
+        <!-- Lista de productos creados -->
+        <div id="products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- Add / Edit Product Panel -->
-      <section id="product-form-card" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-gray-200 shadow-sm">
-        <div class="flex items-center justify-between gap-2 pb-4 border-b border-gray-100">
+      <!-- ==================== PESTAÑA 2: FISCAL ==================== -->
+      <section id="tab-fiscal" class="hidden bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold" id="product-form-title">Publicar nuevo producto</h2>
-            <p class="text-xs text-[#6b7280]">Los productos se guardan asociados únicamente a tu cuenta de vendedor.</p>
+            <h2 class="text-lg font-extrabold text-[#111827]">Datos fiscales privados</h2>
+            <p class="text-xs text-[#6b7280]">Oculta o muestra tu información sensible con un clic.</p>
           </div>
-          <button type="button" id="btn-cancel-product" class="text-xs font-bold text-gray-500 hover:text-gray-800 px-3 py-1.5 rounded-lg border border-gray-200 cursor-pointer">
-            Cancelar
+          <button type="button" id="btn-toggle-fiscal-mask" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 cursor-pointer">
+            Mostrar / Ocultar (••••)
           </button>
         </div>
 
-        <form id="form-product" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input type="hidden" id="product-id" />
-          <div class="sm:col-span-2">
-            <label for="prod-title" class="block text-xs font-bold text-gray-700 mb-1">Título del producto</label>
-            <input id="prod-title" type="text" required placeholder="Ej. Zapatillas Urban Runner Blanco" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="text-gray-500 font-semibold">Tipo de vendedor</div>
+            <div id="fiscal-type" class="font-extrabold text-sm text-gray-900 mt-0.5">Autónomos / Empresas</div>
           </div>
-          <div>
-            <label for="prod-price" class="block text-xs font-bold text-gray-700 mb-1">Precio (€)</label>
-            <input id="prod-price" type="number" step="0.01" min="0" required placeholder="39.95" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="text-gray-500 font-semibold">NIF / CIF</div>
+            <div id="fiscal-nif" class="font-extrabold text-sm text-gray-900 mt-0.5">•••••••</div>
           </div>
-          <div>
-            <label for="prod-stock" class="block text-xs font-bold text-gray-700 mb-1">Stock disponible</label>
-            <input id="prod-stock" type="number" min="0" required placeholder="25" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="text-gray-500 font-semibold">Teléfono</div>
+            <div id="fiscal-phone" class="font-extrabold text-sm text-gray-900 mt-0.5">•••••••</div>
           </div>
-          <div>
-            <label for="prod-category" class="block text-xs font-bold text-gray-700 mb-1">Categoría</label>
-            <select id="prod-category" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#f97316]">
-              <option value="Moda">Moda</option>
-              <option value="Calzado">Calzado</option>
-              <option value="Hogar">Hogar</option>
-              <option value="Electrónica">Electrónica</option>
-              <option value="Belleza">Belleza</option>
-              <option value="Accesorios">Accesorios</option>
-            </select>
+          <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="text-gray-500 font-semibold">IBAN</div>
+            <div id="fiscal-iban" class="font-extrabold text-sm text-gray-900 mt-0.5">•••••••</div>
           </div>
-          <div>
-            <label for="prod-image" class="block text-xs font-bold text-gray-700 mb-1">URL de imagen principal</label>
-            <input id="prod-image" type="url" placeholder="https://..." class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="prod-description" class="block text-xs font-bold text-gray-700 mb-1">Descripción</label>
-            <textarea id="prod-description" rows="3" placeholder="Detalles, materiales, tallas o envío..." class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#f97316]"></textarea>
-          </div>
-          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-            <button type="submit" id="btn-save-product" class="bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
-              Guardar producto
-            </button>
-          </div>
-        </form>
+        </div>
       </section>
 
-      <!-- Seller Products Grid -->
-      <section class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 class="text-base sm:text-lg font-extrabold">Mis productos en Firebase</h2>
-          <input
-            type="search"
-            id="search-products"
-            placeholder="Buscar en mi catálogo..."
-            class="w-full sm:w-64 rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#f97316]"
-          />
+      <!-- ==================== PESTAÑA 3: FINANZAS ==================== -->
+      <section id="tab-finanzas" class="hidden bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs space-y-4">
+        <h2 class="text-lg font-extrabold text-[#111827]">Saldo neto y retiradas a IBAN</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-xl bg-[#fff7ed] border border-orange-200">
+            <div class="text-xs font-semibold text-gray-600">Saldo neto disponible</div>
+            <div id="fin-balance" class="text-2xl font-black text-[#f97316] mt-1">0.00 €</div>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="text-xs font-semibold text-gray-600">Total retirado</div>
+            <div id="fin-withdrawn" class="text-2xl font-black text-gray-900 mt-1">0.00 €</div>
+          </div>
         </div>
+        <form id="form-withdraw" class="flex flex-col sm:flex-row gap-2">
+          <input id="withdraw-amount" type="number" step="0.01" min="1" placeholder="Importe a retirar (€)" class="flex-1 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm" />
+          <button type="submit" class="bg-[#f97316] hover:bg-[#ea580c] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl cursor-pointer">
+            Solicitar retirada a IBAN
+          </button>
+        </form>
+        <div id="withdraw-log" class="space-y-2 text-xs text-gray-700"></div>
+      </section>
 
-        <div id="products-empty" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-200">
-          <p class="text-sm font-bold text-gray-800">Todavía no tienes productos publicados</p>
-          <p class="text-xs text-[#6b7280] mt-1">Pulsa en "+ Nuevo producto" para añadir tu primer artículo.</p>
+      <!-- ==================== PESTAÑA 4: PEDIDOS (4 ETAPAS) ==================== -->
+      <section id="tab-pedidos" class="hidden bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs space-y-4">
+        <h2 class="text-lg font-extrabold text-[#111827]">Seguimiento de pedidos en 4 etapas</h2>
+        <p class="text-xs text-[#6b7280]">Etapas: Preparado → Enviado → Camino reparto → Entregado.</p>
+        <div id="orders-list" class="space-y-3">
+          <div class="p-4 rounded-xl border border-gray-200 text-xs text-gray-600">
+            No hay pedidos registrados todavía para tu tienda.
+          </div>
         </div>
-
-        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
     </main>
   </div>
 
-  <!-- =======================================================================
-       3. FIREBASE CONNECTION (PROJECT: noormery-a86b2)
-       ======================================================================= -->
+  <!-- =====================================================================
+       3. FIREBASE REAL + PUBLICACIÓN SEPARADA PARA LA TIENDA ONLINE
+       ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -451,7 +682,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // IMPORTANTE: Sustituye apiKey por la clave completa que te muestra Firebase Console
     const firebaseConfig = {
       apiKey: "AIzaSyB-iTHUAL67vLhue0Pg7K653Wxn-Vi9O6E",
       authDomain: "noormery-a86b2.firebaseapp.com",
@@ -466,24 +696,45 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // DOM References
+    const STORE_FEED_STORAGE_KEY = "noormery_online_store_products_v1";
+
+    // Elementos DOM
     const authShell = document.getElementById("auth-shell");
     const screenLogin = document.getElementById("screen-login");
     const screenRegister = document.getElementById("screen-register");
     const dashboardShell = document.getElementById("dashboard-shell");
 
     const loginError = document.getElementById("login-error");
+    const loginInfo = document.getElementById("login-info");
     const registerError = document.getElementById("register-error");
 
-    const productFormCard = document.getElementById("product-form-card");
+    const productFormBox = document.getElementById("product-form-box");
+    const btnAddProduct = document.getElementById("btn-add-product");
+    const btnCancelProduct = document.getElementById("btn-cancel-product");
     const formProduct = document.getElementById("form-product");
-    const productsGrid = document.getElementById("products-grid");
-    const productsEmpty = document.getElementById("products-empty");
-    const searchInput = document.getElementById("search-products");
+    const prodFilesInput = document.getElementById("prod-files");
+    const btnChooseFiles = document.getElementById("btn-choose-files");
+    const prodFilesLabel = document.getElementById("prod-files-label");
+    const prodPhotosCounter = document.getElementById("prod-photos-counter");
+    const prodPhotosPreview = document.getElementById("prod-photos-preview");
+    const productsEmptyCard = document.getElementById("products-empty-card");
+    const productsList = document.getElementById("products-list");
 
     let currentSeller = null;
     let sellerProducts = [];
-    let unsubscribeProducts = null;
+    let selectedPhotos = [];
+    let fiscalMasked = true;
+    let unsubscribeSellerProducts = null;
+    let unsubscribePublicFeed = null;
+
+    function slugify(text) {
+      return String(text || "tienda")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "tienda";
+    }
 
     function showAuthView(mode) {
       authShell.classList.remove("hidden");
@@ -491,6 +742,7 @@
       screenLogin.classList.toggle("hidden", mode !== "login");
       screenRegister.classList.toggle("hidden", mode !== "register");
       loginError.classList.add("hidden");
+      loginInfo.classList.add("hidden");
       registerError.classList.add("hidden");
     }
 
@@ -499,59 +751,132 @@
       dashboardShell.classList.remove("hidden");
     }
 
-    // Navigation between Login and Register
-    document.getElementById("btn-header-login").addEventListener("click", () => showAuthView("login"));
+    // Navegación
+    document.getElementById("btn-top-back").addEventListener("click", () => showAuthView("login"));
+    document.getElementById("btn-brand-home").addEventListener("click", () => showAuthView("login"));
+    document.getElementById("btn-header-login").addEventListener("click", () => {
+      showAuthView("login");
+      document.getElementById("login-card-box").scrollIntoView({ behavior: "smooth" });
+    });
     document.getElementById("btn-header-register").addEventListener("click", () => showAuthView("register"));
     document.getElementById("link-to-register").addEventListener("click", () => showAuthView("register"));
     document.getElementById("link-to-login").addEventListener("click", () => showAuthView("login"));
 
-    // Login Handler
-    document.getElementById("form-login").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginError.classList.add("hidden");
-      const btn = document.getElementById("btn-submit-login");
-      btn.disabled = true;
-      btn.textContent = "Conectando...";
+    // Mostrar / Ocultar contraseña
+    const loginPasswordInput = document.getElementById("login-password");
+    const btnTogglePass = document.getElementById("btn-toggle-login-pass");
+    btnTogglePass.addEventListener("click", () => {
+      const isPass = loginPasswordInput.type === "password";
+      loginPasswordInput.type = isPass ? "text" : "password";
+      btnTogglePass.textContent = isPass ? "Ocultar" : "Mostrar";
+    });
 
-      try {
-        const email = document.getElementById("login-email").value.trim();
-        const password = document.getElementById("login-password").value;
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        loginError.textContent = "No se pudo iniciar sesión: " + (err.message || "verifica tus datos.");
+    // ¿Olvidaste tu contraseña?
+    document.getElementById("btn-forgot-password").addEventListener("click", async () => {
+      loginError.classList.add("hidden");
+      loginInfo.classList.add("hidden");
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        loginError.textContent = "Escribe primero tu correo electrónico para enviarte el enlace de recuperación.";
         loginError.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Entrar al Seller Center";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        loginInfo.textContent = `Se ha enviado un correo de restablecimiento a ${email}.`;
+        loginInfo.classList.remove("hidden");
+      } catch (err) {
+        loginError.textContent = "No se pudo enviar el correo: " + (err.message || "verifica la dirección.");
+        loginError.classList.remove("hidden");
       }
     });
 
-    // Register Handler
+    // FAQ acordeón
+    document.querySelectorAll("[data-faq]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-faq");
+        const ans = document.getElementById(`faq-ans-${id}`);
+        const sign = btn.querySelector("span:last-child");
+        const willOpen = ans.classList.contains("hidden");
+        ans.classList.toggle("hidden", !willOpen);
+        if (sign) sign.textContent = willOpen ? "−" : "+";
+      });
+    });
+
+    // Pestañas del Dashboard
+    document.querySelectorAll(".nm-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".nm-tab-btn").forEach((b) => {
+          const active = b.getAttribute("data-tab") === tab;
+          b.classList.toggle("text-white", active);
+          b.classList.toggle("border-[#f97316]", active);
+          b.classList.toggle("text-slate-300", !active);
+          b.classList.toggle("border-transparent", !active);
+        });
+        ["panel", "fiscal", "finanzas", "pedidos"].forEach((name) => {
+          document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tab);
+        });
+      });
+    });
+
+    // Login real con Firebase
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+      loginInfo.classList.add("hidden");
+      const btn = document.getElementById("btn-submit-login");
+      btn.disabled = true;
+      btn.textContent = "Entrando...";
+
+      try {
+        const email = document.getElementById("login-email").value.trim();
+        const password = loginPasswordInput.value;
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        loginError.textContent = "No se pudo iniciar sesión: " + (err.message || "comprueba tus datos.");
+        loginError.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Iniciar sesión";
+      }
+    });
+
+    // Registro real con Firebase
     document.getElementById("form-register").addEventListener("submit", async (e) => {
       e.preventDefault();
       registerError.classList.add("hidden");
       const btn = document.getElementById("btn-submit-register");
       btn.disabled = true;
-      btn.textContent = "Creando tienda...";
+      btn.textContent = "Creando cuenta...";
 
       try {
-        const storeName = document.getElementById("register-store-name").value.trim();
-        const phone = document.getElementById("register-phone").value.trim();
-        const email = document.getElementById("register-email").value.trim();
-        const password = document.getElementById("register-password").value;
+        const sellerType = document.getElementById("reg-seller-type").value;
+        const storeName = document.getElementById("reg-store-name").value.trim();
+        const nif = document.getElementById("reg-nif").value.trim().toUpperCase();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const iban = document.getElementById("reg-iban").value.trim().toUpperCase();
+        const email = document.getElementById("reg-email").value.trim();
+        const password = document.getElementById("reg-password").value;
 
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await setDoc(doc(db, "sellers", cred.user.uid), {
           uid: cred.user.uid,
-          storeName,
-          phone,
-          email,
           role: "seller",
+          sellerType,
+          storeName,
+          storeSlug: slugify(storeName),
+          nif,
+          phone,
+          iban,
+          email,
+          balance: 0,
+          withdrawn: 0,
           active: true,
           createdAt: serverTimestamp()
         });
       } catch (err) {
-        registerError.textContent = "Error al registrar vendedor: " + (err.message || "inténtalo de nuevo.");
+        registerError.textContent = "Error al registrar: " + (err.message || "inténtalo de nuevo.");
         registerError.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -559,16 +884,16 @@
       }
     });
 
-    // Logout
+    // Cerrar sesión
     document.getElementById("btn-logout").addEventListener("click", async () => {
-      if (unsubscribeProducts) {
-        unsubscribeProducts();
-        unsubscribeProducts = null;
+      if (unsubscribeSellerProducts) {
+        unsubscribeSellerProducts();
+        unsubscribeSellerProducts = null;
       }
       await signOut(auth);
     });
 
-    // Auth State Observer
+    // Observador de sesión
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         currentSeller = null;
@@ -578,132 +903,204 @@
 
       try {
         const sellerRef = doc(db, "sellers", user.uid);
-        const sellerSnap = await getDoc(sellerRef);
+        const snap = await getDoc(sellerRef);
+        const data = snap.exists() ? snap.data() : {
+          storeName: user.email.split("@")[0],
+          storeSlug: slugify(user.email.split("@")[0]),
+          nif: "",
+          phone: "",
+          iban: "",
+          sellerType: "Autónomos / Empresas",
+          email: user.email,
+          balance: 0,
+          withdrawn: 0
+        };
 
-        if (!sellerSnap.exists() || sellerSnap.data().role !== "seller") {
-          await signOut(auth);
-          loginError.textContent = "Esta cuenta no está dada de alta como vendedor en NoorMery.es.";
-          loginError.classList.remove("hidden");
-          return;
-        }
-
-        currentSeller = { uid: user.uid, ...sellerSnap.data() };
-        document.getElementById("header-store-name").textContent = `${currentSeller.storeName} · Seller Center`;
-        document.getElementById("header-seller-email").textContent = currentSeller.email || user.email;
-
+        currentSeller = { uid: user.uid, ...data };
+        renderSellerProfile();
         showDashboardView();
         subscribeSellerProducts(user.uid);
       } catch (err) {
-        console.error("Error cargando perfil de vendedor:", err);
+        console.error("Error cargando perfil:", err);
       }
     });
 
-    // Real-time Products Listener (filtered by sellerId)
-    function subscribeSellerProducts(sellerId) {
-      if (unsubscribeProducts) unsubscribeProducts();
+    function renderSellerProfile() {
+      if (!currentSeller) return;
+      const storeName = currentSeller.storeName || "Mi Tienda";
+      const nif = currentSeller.nif || "SIN-NIF";
+      document.getElementById("header-store-meta").textContent = `${storeName} · ${nif}`;
+      document.getElementById("badge-store-pill").textContent = storeName;
 
-      const q = query(collection(db, "products"), where("sellerId", "==", sellerId));
-      unsubscribeProducts = onSnapshot(q, (snapshot) => {
-        sellerProducts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        updateStats();
-        renderProducts();
-      });
+      const mask = (val) => {
+        if (!val) return "No indicado";
+        return fiscalMasked ? "••••••••" : val;
+      };
+      document.getElementById("fiscal-type").textContent = currentSeller.sellerType || "Autónomos / Empresas";
+      document.getElementById("fiscal-nif").textContent = mask(currentSeller.nif);
+      document.getElementById("fiscal-phone").textContent = mask(currentSeller.phone);
+      document.getElementById("fiscal-iban").textContent = mask(currentSeller.iban);
+
+      document.getElementById("fin-balance").textContent = `${Number(currentSeller.balance || 0).toFixed(2)} €`;
+      document.getElementById("fin-withdrawn").textContent = `${Number(currentSeller.withdrawn || 0).toFixed(2)} €`;
     }
 
-    function updateStats() {
-      const total = sellerProducts.length;
-      const totalStock = sellerProducts.reduce((acc, p) => acc + (Number(p.stock) || 0), 0);
-      const active = sellerProducts.filter((p) => (Number(p.stock) || 0) > 0 && p.active !== false).length;
-
-      document.getElementById("stat-total-products").textContent = total;
-      document.getElementById("stat-total-stock").textContent = totalStock;
-      document.getElementById("stat-active-products").textContent = active;
-    }
-
-    function renderProducts() {
-      const term = (searchInput.value || "").toLowerCase().trim();
-      const filtered = sellerProducts.filter(
-        (p) =>
-          (p.title || "").toLowerCase().includes(term) ||
-          (p.category || "").toLowerCase().includes(term)
-      );
-
-      productsGrid.innerHTML = "";
-      productsEmpty.classList.toggle("hidden", filtered.length > 0);
-
-      filtered.forEach((prod) => {
-        const card = document.createElement("article");
-        card.className = "bg-white rounded-2xl p-4 border border-gray-200 shadow-xs flex flex-col justify-between gap-3";
-
-        const imgUrl = prod.image || "https://placehold.co/600x400/111827/f97316?text=NoorMery+Producto";
-        const price = Number(prod.price || 0).toFixed(2);
-        const stock = Number(prod.stock || 0);
-
-        card.innerHTML = `
-          <div>
-            <div class="nm-swipe-stage">
-              <div class="nm-swipe-track">
-                <div class="nm-swipe-slide">
-                  <img src="${imgUrl}" alt="${prod.title || "Producto"}" />
-                </div>
-              </div>
-            </div>
-            <div class="mt-3 flex items-start justify-between gap-2">
-              <h3 class="font-bold text-sm text-[#111827] line-clamp-2">${prod.title || "Sin título"}</h3>
-              <span class="shrink-0 text-sm font-black text-[#f97316]">${price} €</span>
-            </div>
-            <div class="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#6b7280]">
-              <span class="bg-gray-100 px-2 py-0.5 rounded-full">${prod.category || "General"}</span>
-              <span class="${stock > 0 ? "text-green-700" : "text-red-600"}">Stock: ${stock}</span>
-            </div>
-            <p class="mt-2 text-xs text-gray-600 line-clamp-2">${prod.description || ""}</p>
-          </div>
-          <div class="pt-3 border-t border-gray-100 flex items-center justify-end gap-2">
-            <button type="button" data-edit="${prod.id}" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 cursor-pointer">
-              Editar
-            </button>
-            <button type="button" data-delete="${prod.id}" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer">
-              Eliminar
-            </button>
-          </div>
-        `;
-
-        card.querySelector(`[data-edit="${prod.id}"]`).addEventListener("click", () => openProductForm(prod));
-        card.querySelector(`[data-delete="${prod.id}"]`).addEventListener("click", async () => {
-          if (confirm(`¿Eliminar "${prod.title}" de tu catálogo?`)) {
-            await deleteDoc(doc(db, "products", prod.id));
-          }
-        });
-
-        productsGrid.appendChild(card);
-      });
-    }
-
-    searchInput.addEventListener("input", renderProducts);
-
-    // Product Form Controls
-    function openProductForm(product = null) {
-      productFormCard.classList.remove("hidden");
-      document.getElementById("product-form-title").textContent = product
-        ? "Editar producto"
-        : "Publicar nuevo producto";
-
-      document.getElementById("product-id").value = product?.id || "";
-      document.getElementById("prod-title").value = product?.title || "";
-      document.getElementById("prod-price").value = product?.price ?? "";
-      document.getElementById("prod-stock").value = product?.stock ?? "";
-      document.getElementById("prod-category").value = product?.category || "Moda";
-      document.getElementById("prod-image").value = product?.image || "";
-      document.getElementById("prod-description").value = product?.description || "";
-      productFormCard.scrollIntoView({ behavior: "smooth" });
-    }
-
-    document.getElementById("btn-open-new-product").addEventListener("click", () => openProductForm(null));
-    document.getElementById("btn-cancel-product").addEventListener("click", () => {
-      formProduct.reset();
-      productFormCard.classList.add("hidden");
+    document.getElementById("btn-toggle-fiscal-mask").addEventListener("click", () => {
+      fiscalMasked = !fiscalMasked;
+      renderSellerProfile();
     });
 
+    document.getElementById("form-withdraw").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentSeller) return;
+      const amt = parseFloat(document.getElementById("withdraw-amount").value);
+      const currentBal = Number(currentSeller.balance || 0);
+      if (!amt || amt <= 0 || amt > currentBal) {
+        alert("Importe no válido o superior al saldo neto disponible.");
+        return;
+      }
+      const nextBal = Number((currentBal - amt).toFixed(2));
+      const nextWithdrawn = Number((Number(currentSeller.withdrawn || 0) + amt).toFixed(2));
+      await updateDoc(doc(db, "sellers", currentSeller.uid), {
+        balance: nextBal,
+        withdrawn: nextWithdrawn
+      });
+      currentSeller.balance = nextBal;
+      currentSeller.withdrawn = nextWithdrawn;
+      renderSellerProfile();
+      document.getElementById("withdraw-amount").value = "";
+      const item = document.createElement("div");
+      item.className = "p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold";
+      item.textContent = `Retirada registrada de ${amt.toFixed(2)} € al IBAN ${currentSeller.iban || "configurado"}.`;
+      document.getElementById("withdraw-log").prepend(item);
+    });
+
+    // Compresión de imágenes hasta 12 fotos
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updatePhotosUI() {
+      prodPhotosCounter.textContent = `${selectedPhotos.length} / 12 fotos`;
+      prodFilesLabel.textContent = selectedPhotos.length
+        ? `${selectedPhotos.length} archivo(s) seleccionado(s)`
+        : "Ningún archivo seleccionado";
+
+      prodPhotosPreview.innerHTML = "";
+      selectedPhotos.forEach((src, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "relative rounded-lg overflow-hidden border border-gray-200 aspect-square bg-gray-100";
+        wrap.innerHTML = `
+          <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" data-remove-photo="${idx}" class="absolute top-1 right-1 bg-black/75 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center cursor-pointer">
+            ×
+          </button>
+        `;
+        wrap.querySelector(`[data-remove-photo="${idx}"]`).addEventListener("click", () => {
+          selectedPhotos.splice(idx, 1);
+          updatePhotosUI();
+        });
+        prodPhotosPreview.appendChild(wrap);
+      });
+    }
+
+    btnChooseFiles.addEventListener("click", () => prodFilesInput.click());
+
+    prodFilesInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      const remaining = 12 - selectedPhotos.length;
+      if (remaining <= 0) {
+        alert("Ya has alcanzado el máximo de 12 fotos.");
+        prodFilesInput.value = "";
+        return;
+      }
+      for (const file of files.slice(0, remaining)) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          selectedPhotos.push(dataUrl);
+        } catch (err) {
+          console.error("Error procesando imagen:", err);
+        }
+      }
+      updatePhotosUI();
+      prodFilesInput.value = "";
+    });
+
+    function openProductForm(prod = null) {
+      productFormBox.classList.remove("hidden");
+      btnAddProduct.classList.add("hidden");
+      btnCancelProduct.classList.remove("hidden");
+      document.getElementById("product-form-title").textContent = prod ? "Editar producto" : "Nuevo producto";
+
+      document.getElementById("prod-id").value = prod?.id || "";
+      document.getElementById("prod-name").value = prod?.title || prod?.name || "";
+      document.getElementById("prod-brand").value = prod?.brand || currentSeller?.storeName || "";
+      document.getElementById("prod-category").value = prod?.category || "Moda";
+      document.getElementById("prod-stock").value = prod?.stock ?? 10;
+      document.getElementById("prod-price").value = prod?.price ?? "";
+      document.getElementById("prod-sale-price").value = prod?.salePrice ?? "";
+      document.getElementById("prod-coupon").value = prod?.coupon || "";
+      document.getElementById("prod-description").value = prod?.description || "";
+      document.getElementById("prod-sizes").value = Array.isArray(prod?.sizes) ? prod.sizes.join(", ") : (prod?.sizes || "");
+      document.getElementById("prod-colors").value = Array.isArray(prod?.colors) ? prod.colors.join(", ") : (prod?.colors || "");
+      document.getElementById("prod-publish-online").checked = prod ? prod.publishedOnline !== false : true;
+
+      selectedPhotos = Array.isArray(prod?.images) ? prod.images.slice(0, 12) : [];
+      updatePhotosUI();
+      productFormBox.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeProductForm() {
+      formProduct.reset();
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-stock").value = 10;
+      document.getElementById("prod-publish-online").checked = true;
+      selectedPhotos = [];
+      updatePhotosUI();
+      productFormBox.classList.add("hidden");
+      btnAddProduct.classList.remove("hidden");
+      btnCancelProduct.classList.add("hidden");
+    }
+
+    btnAddProduct.addEventListener("click", () => openProductForm(null));
+    btnCancelProduct.addEventListener("click", closeProductForm);
+
+    function parseCommaList(val) {
+      return String(val || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    // Guardar producto en Firestore (colección products)
     formProduct.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentSeller) return;
@@ -713,17 +1110,40 @@
       btn.textContent = "Guardando...";
 
       try {
-        const existingId = document.getElementById("product-id").value;
+        const existingId = document.getElementById("prod-id").value;
+        const title = document.getElementById("prod-name").value.trim();
+        const brand = document.getElementById("prod-brand").value.trim();
+        const category = document.getElementById("prod-category").value;
+        const stock = parseInt(document.getElementById("prod-stock").value, 10) || 0;
+        const price = parseFloat(document.getElementById("prod-price").value) || 0;
+        const salePriceRaw = document.getElementById("prod-sale-price").value;
+        const salePrice = salePriceRaw !== "" ? parseFloat(salePriceRaw) : null;
+        const coupon = document.getElementById("prod-coupon").value.trim().toUpperCase();
+        const description = document.getElementById("prod-description").value.trim();
+        const sizes = parseCommaList(document.getElementById("prod-sizes").value);
+        const colors = parseCommaList(document.getElementById("prod-colors").value);
+        const publishedOnline = document.getElementById("prod-publish-online").checked;
+        const images = selectedPhotos.slice(0, 12);
+
         const payload = {
           sellerId: currentSeller.uid,
-          storeName: currentSeller.storeName || "",
-          title: document.getElementById("prod-title").value.trim(),
-          price: parseFloat(document.getElementById("prod-price").value) || 0,
-          stock: parseInt(document.getElementById("prod-stock").value, 10) || 0,
-          category: document.getElementById("prod-category").value,
-          image: document.getElementById("prod-image").value.trim(),
-          description: document.getElementById("prod-description").value.trim(),
-          active: true,
+          storeName: currentSeller.storeName || brand,
+          storeSlug: currentSeller.storeSlug || slugify(currentSeller.storeName || brand),
+          title,
+          name: title,
+          brand,
+          category,
+          stock,
+          price,
+          salePrice,
+          coupon,
+          description,
+          sizes,
+          colors,
+          images,
+          image: images[0] || "",
+          active: stock > 0,
+          publishedOnline,
           updatedAt: serverTimestamp()
         };
 
@@ -736,15 +1156,125 @@
           });
         }
 
-        formProduct.reset();
-        productFormCard.classList.add("hidden");
+        closeProductForm();
       } catch (err) {
-        alert("Error al guardar el producto: " + err.message);
+        alert("Error al guardar producto: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Guardar producto";
       }
     });
+
+    // Escucha en tiempo real de productos del vendedor
+    function subscribeSellerProducts(sellerId) {
+      if (unsubscribeSellerProducts) unsubscribeSellerProducts();
+      const q = query(collection(db, "products"), where("sellerId", "==", sellerId));
+      unsubscribeSellerProducts = onSnapshot(q, (snap) => {
+        sellerProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        document.getElementById("tab-count-panel").textContent = String(sellerProducts.length);
+        renderSellerProducts();
+      });
+    }
+
+    function renderSellerProducts() {
+      productsEmptyCard.classList.toggle("hidden", sellerProducts.length > 0);
+      productsList.innerHTML = "";
+
+      sellerProducts.forEach((prod) => {
+        const imgs = Array.isArray(prod.images) && prod.images.length
+          ? prod.images
+          : (prod.image ? [prod.image] : ["https://placehold.co/600x400/0b1220/f97316?text=NoorMery.es"]);
+
+        const price = Number(prod.price || 0).toFixed(2);
+        const saleHtml = prod.salePrice != null && !Number.isNaN(Number(prod.salePrice))
+          ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Oferta: ${Number(prod.salePrice).toFixed(2)} €</span>`
+          : "";
+        const couponHtml = prod.coupon
+          ? `<span class="text-[11px] font-bold text-[#ea580c] bg-[#fff7ed] px-2 py-0.5 rounded-full">Cupón: ${prod.coupon}</span>`
+          : "";
+        const onlineBadge = prod.publishedOnline !== false && Number(prod.stock || 0) > 0
+          ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Online en tienda</span>`
+          : `<span class="text-[11px] font-bold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">Oculto</span>`;
+
+        const card = document.createElement("article");
+        card.className = "bg-white rounded-2xl p-4 border border-gray-200 shadow-2xs flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="nm-swipe-stage">
+              <div class="nm-swipe-track">
+                ${imgs.map((src, i) => `<div class="nm-swipe-slide"><img src="${src}" alt="${prod.title} ${i + 1}" /></div>`).join("")}
+              </div>
+            </div>
+            <div class="mt-3 flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-[#111827]">${prod.title}</h3>
+                <div class="text-xs text-gray-500 font-medium">${prod.brand || ""} · ${prod.category || ""}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-black text-[#f97316]">${price} €</div>
+                <div class="text-[11px] font-semibold text-gray-600">Stock: ${Number(prod.stock || 0)}</div>
+              </div>
+            </div>
+
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              ${onlineBadge}
+              ${saleHtml}
+              ${couponHtml}
+            </div>
+
+            ${prod.sizes?.length ? `<div class="mt-2 text-[11px] text-gray-600"><b>Tallas:</b> ${prod.sizes.join(", ")}</div>` : ""}
+            ${prod.colors?.length ? `<div class="mt-1 text-[11px] text-gray-600"><b>Colores:</b> ${prod.colors.join(", ")}</div>` : ""}
+            ${prod.description ? `<p class="mt-2 text-xs text-gray-600 line-clamp-2">${prod.description}</p>` : ""}
+          </div>
+
+          <div class="pt-3 border-t border-gray-100 flex items-center justify-end gap-2">
+            <button type="button" data-edit="${prod.id}" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 cursor-pointer">
+              Editar
+            </button>
+            <button type="button" data-delete="${prod.id}" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer">
+              Eliminar
+            </button>
+          </div>
+        `;
+
+        card.querySelector(`[data-edit="${prod.id}"]`).addEventListener("click", () => openProductForm(prod));
+        card.querySelector(`[data-delete="${prod.id}"]`).addEventListener("click", async () => {
+          if (confirm(`¿Eliminar "${prod.title}"?`)) {
+            await deleteDoc(doc(db, "products", prod.id));
+          }
+        });
+
+        productsList.appendChild(card);
+      });
+    }
+
+    // Feed público separado para que tu archivo de tienda online lea los productos en vivo
+    function subscribePublicStoreFeed() {
+      if (unsubscribePublicFeed) unsubscribePublicFeed();
+      const q = query(collection(db, "products"), where("publishedOnline", "==", true));
+      unsubscribePublicFeed = onSnapshot(q, (snap) => {
+        const publicProducts = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((p) => Number(p.stock || 0) > 0);
+
+        window.NoorMeryStoreFeed = {
+          products: publicProducts,
+          byStoreSlug(slug) {
+            return publicProducts.filter((p) => p.storeSlug === slug);
+          }
+        };
+
+        try {
+          localStorage.setItem(STORE_FEED_STORAGE_KEY, JSON.stringify(publicProducts));
+        } catch (e) {}
+
+        window.dispatchEvent(new CustomEvent("noormery:store-products-updated", {
+          detail: { products: publicProducts }
+        }));
+      });
+    }
+
+    subscribePublicStoreFeed();
   </script>
 </body>
 </html>
