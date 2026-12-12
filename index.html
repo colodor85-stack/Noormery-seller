@@ -501,12 +501,17 @@
               <label for="prod-category" class="block text-xs font-bold text-gray-800 mb-1">Categoría *</label>
               <select id="prod-category" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#f97316]">
                 <option value="Moda">Moda</option>
+                <option value="Ropa de mujer">Ropa de mujer</option>
                 <option value="Calzado">Calzado</option>
+                <option value="Calzado de mujer">Calzado de mujer</option>
                 <option value="Hogar">Hogar</option>
+                <option value="Hogar y cocina">Hogar y cocina</option>
+                <option value="Muebles">Muebles</option>
                 <option value="Electrónica">Electrónica</option>
                 <option value="Belleza">Belleza</option>
                 <option value="Accesorios">Accesorios</option>
                 <option value="Deporte">Deporte</option>
+                <option value="Deporte y aire libre">Deporte y aire libre</option>
               </select>
             </div>
 
@@ -712,6 +717,7 @@
     const btnAddProduct = document.getElementById("btn-add-product");
     const btnCancelProduct = document.getElementById("btn-cancel-product");
     const formProduct = document.getElementById("form-product");
+    const prodCategorySelect = document.getElementById("prod-category");
     const prodFilesInput = document.getElementById("prod-files");
     const btnChooseFiles = document.getElementById("btn-choose-files");
     const prodFilesLabel = document.getElementById("prod-files-label");
@@ -1054,6 +1060,18 @@
       prodFilesInput.value = "";
     });
 
+    function setCategoryValue(category) {
+      const target = category || "Moda";
+      const exists = Array.from(prodCategorySelect.options).some((opt) => opt.value === target);
+      if (!exists) {
+        const extraOpt = document.createElement("option");
+        extraOpt.value = target;
+        extraOpt.textContent = target;
+        prodCategorySelect.appendChild(extraOpt);
+      }
+      prodCategorySelect.value = target;
+    }
+
     function openProductForm(prod = null) {
       productFormBox.classList.remove("hidden");
       btnAddProduct.classList.add("hidden");
@@ -1063,7 +1081,7 @@
       document.getElementById("prod-id").value = prod?.id || "";
       document.getElementById("prod-name").value = prod?.title || prod?.name || "";
       document.getElementById("prod-brand").value = prod?.brand || currentSeller?.storeName || "";
-      document.getElementById("prod-category").value = prod?.category || "Moda";
+      setCategoryValue(prod?.category || "Moda");
       document.getElementById("prod-stock").value = prod?.stock ?? 10;
       document.getElementById("prod-price").value = prod?.price ?? "";
       document.getElementById("prod-sale-price").value = prod?.salePrice ?? "";
@@ -1080,6 +1098,7 @@
 
     function closeProductForm() {
       formProduct.reset();
+      setCategoryValue("Moda");
       document.getElementById("prod-id").value = "";
       document.getElementById("prod-stock").value = 10;
       document.getElementById("prod-publish-online").checked = true;
@@ -1113,7 +1132,7 @@
         const existingId = document.getElementById("prod-id").value;
         const title = document.getElementById("prod-name").value.trim();
         const brand = document.getElementById("prod-brand").value.trim();
-        const category = document.getElementById("prod-category").value;
+        const category = prodCategorySelect.value;
         const stock = parseInt(document.getElementById("prod-stock").value, 10) || 0;
         const price = parseFloat(document.getElementById("prod-price").value) || 0;
         const salePriceRaw = document.getElementById("prod-sale-price").value;
