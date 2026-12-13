@@ -1415,6 +1415,37 @@ function renderSellerOrders() {
     }
 
     subscribePublicStoreFeed();
+
+    const STORE_ORDERS_STORAGE_KEY = "noormery_online_store_orders_v1";
+    let unsubscribePublicOrders = null;
+
+    function subscribePublicOrdersFeed() {
+      if (unsubscribePublicOrders) unsubscribePublicOrders();
+      unsubscribePublicOrders = onSnapshot(collection(db, "orders"), (snap) => {
+        const publicOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        window.NoorMeryStoreOrdersFeed = {
+          orders: publicOrders,
+          byId(orderId) {
+            return publicOrders.find((o) => o.id === orderId || o.orderNumber === orderId) || null;
+          },
+          bySellerId(sellerId) {
+            return publicOrders.filter((o) => o.sellerId === sellerId);
+          }
+        };
+
+        try {
+          localStorage.setItem(STORE_ORDERS_STORAGE_KEY, JSON.stringify(publicOrders));
+        } catch (e) {}
+
+        window.dispatchEvent(new CustomEvent("noormery:store-orders-updated", {
+          detail: { orders: publicOrders }
+        }));
+      });
+    }
+
+    subscribePublicOrdersFeed();
   </script>
+
 </body>
 </html>
