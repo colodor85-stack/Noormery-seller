@@ -1342,16 +1342,32 @@ function renderSellerOrders() {
   const ordersList = document.getElementById("orders-list");
   if (!ordersList) return;
 
-  if (!sellerOrders.length) {
-    ordersList.innerHTML = `
-      <div class="p-4 rounded-xl border border-gray-200 text-xs text-gray-600">
-        No hay pedidos registrados todavía para tu tienda.
-      </div>`;
-    return;
-  }
-  const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
+        const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
 
-  ordersList.innerHTML = sellerOrders.map((ord) => {
+      const syncedList = typeof getSyncedStoreOrders === "function" ? getSyncedStoreOrders() : [];
+      const currentSellerId = currentSeller?.uid || currentSeller?.id || "";
+
+      const mergedOrders = [...sellerOrders];
+      syncedList.forEach((sOrd) => {
+        const belongsToSeller = !sOrd.sellerId || !currentSellerId || sOrd.sellerId === currentSellerId;
+        const alreadyExists = mergedOrders.some(
+          (o) => (o.id && sOrd.id && o.id === sOrd.id) || (o.orderNumber && sOrd.orderNumber && o.orderNumber === sOrd.orderNumber)
+        );
+        if (belongsToSeller && !alreadyExists) {
+          mergedOrders.push(sOrd);
+        }
+      });
+
+      if (!mergedOrders.length) {
+        ordersList.innerHTML = `
+          <div class="p-4 rounded-xl border border-gray-200 text-xs text-gray-500">
+            No hay pedidos registrados todavía para tu tienda.
+          </div>`;
+        return;
+      }
+
+      ordersList.innerHTML = mergedOrders.map((ord) => {
+
     const estadoActual = ord.status || "Preparando";
     const total = Number(ord.total || 0).toFixed(2);
     const itemsHtml = Array.isArray(ord.items)
