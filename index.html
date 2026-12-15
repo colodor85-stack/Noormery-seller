@@ -728,6 +728,27 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+      function normalizeOrderStatus(rawStatus = "") {
+    const s = String(rawStatus).trim().toLowerCase();
+    if (["entregado", "delivered", "completado"].includes(s)) return "Entregado";
+    if (["en camino", "reparto", "en reparto", "camino reparto", "out_for_delivery"].includes(s)) return "En camino";
+    if (["enviado", "shipped"].includes(s)) return "Enviado";
+    return "Preparando";
+  }
+
+  async function setOrderStatusDirect(orderId, nextStatus) {
+    const cleanStatus = normalizeOrderStatus(nextStatus);
+    const orderRef = doc(db, "orders", orderId);
+
+    await updateDoc(orderRef, {
+      status: cleanStatus,
+      orderStatus: cleanStatus,
+      updatedAt: serverTimestamp(),
+      ...(cleanStatus === "Entregado" ? { deliveredAt: serverTimestamp() } : {})
+    });
+
+    return cleanStatus;
+  }
 
     const STORE_FEED_STORAGE_KEY = "noormery_online_store_products_v1";
 
@@ -1407,18 +1428,39 @@ function renderSellerOrders() {
 </article>`;
 
   }).join("");
-  ordersList.querySelectorAll("button[data-order-id][data-next-status]").forEach((btn) => {
-  btn.addEventListener("click", async () => {
-    const orderId = btn.getAttribute("data-order-id");
-    const nextStatus = btn.getAttribute("data-next-status");
-    await updateDoc(doc(db, "orders", orderId), {
-      status: nextStatus,
-      updatedAt: serverTimestamp()
-    });
-  });
+  
 });
 
 }
+      if (!ordersList.dataset.statusBound) {
+    ordersList.dataset.statusBound = "true";
+    ordersList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-order-id][data-next-status]");
+      if (!btn) return;
+
+      const orderId = btn.dataset.orderId;
+      const nextStatus = btn.dataset.nextStatus;
+      if (!orderId || !nextStatus) return;
+
+      btn.disabled = true;
+      try {
+        const cleanStatus = await setOrderStatusDirect(orderId, nextStatus);
+
+        // Actualiza en memoria si existe sellerOrders / syncedList y re-renderiza al instante
+        if (Array.isArray(typeof sellerOrders !== "undefined" ? sellerOrders : null)) {
+          sellerOrders = sellerOrders.map((o) =>
+            o.id === orderId ? { ...o, status: cleanStatus, orderStatus: cleanStatus } : o
+          );
+        }
+        if (typeof renderSellerOrders === "function") {
+          renderSellerOrders();
+        }
+      } catch (err) {
+        console.error("No se pudo actualizar el estado del pedido:", err);
+        btn.disabled = false;
+      }
+    });
+  }
 
     // Feed público separado para que tu archivo de tienda online lea los productos en vivo
     function subscribePublicStoreFeed() {
