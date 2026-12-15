@@ -1347,24 +1347,41 @@
         productsList.appendChild(card);
       });
     }
-    // Escucha en tiempo real y renderizado de pedidos del vendedor
-function subscribeSellerOrders(sellerId) {
-  if (unsubscribeSellerOrders) unsubscribeSellerOrders();
-  const q = query(collection(db, "orders"), where("sellerId", "==", sellerId));
-  unsubscribeSellerOrders = onSnapshot(q, (snap) => {
-    sellerOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    const badge = document.getElementById("tab-count-pedidos");
-    if (badge) badge.textContent = String(sellerOrders.length);
-    renderSellerOrders();
-  });
-  }
+        // Escucha en tiempo real y renderizado de pedidos del vendedor
+    function subscribeSellerOrders(sellerId) {
+      if (unsubscribeSellerOrders) unsubscribeSellerOrders();
+      const q = query(collection(db, "orders"), where("sellerId", "==", sellerId));
+      unsubscribeSellerOrders = onSnapshot(q, (snap) => {
+        sellerOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const badge = document.getElementById("tab-count-pedidos");
+        if (badge) badge.textContent = String(sellerOrders.length);
+        renderSellerOrders();
+      });
+    }
 
-function renderSellerOrders() {
-  const ordersList = document.getElementById("orders-list");
-  if (!ordersList) return;
+    function applyLocalOrderStatus(orderId, cleanStatus) {
+      sellerOrders = sellerOrders.map((o) =>
+        o.id === orderId ? { ...o, status: cleanStatus, orderStatus: cleanStatus } : o
+      );
+      renderSellerOrders();
+    }
 
-        const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
+    window.setSellerOrderStatus = async function setSellerOrderStatus(orderId, nextStatus) {
+      if (!orderId || !nextStatus) return;
+      try {
+        const cleanStatus = await setOrderStatusDirect(orderId, nextStatus);
+        applyLocalOrderStatus(orderId, cleanStatus);
+      } catch (err) {
+        console.error("No se pudo actualizar el estado del pedido:", err);
+        alert("No se pudo guardar el estado en Firestore. Revisa si el pedido existe en la colección orders.");
+      }
+    };
 
+    function renderSellerOrders() {
+      const ordersList = document.getElementById("orders-list");
+      if (!ordersList) return;
+
+      const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
       const syncedList = typeof getSyncedStoreOrders === "function" ? getSyncedStoreOrders() : [];
       const currentSellerId = currentSeller?.uid || currentSeller?.id || "";
 
@@ -1388,78 +1405,68 @@ function renderSellerOrders() {
       }
 
       ordersList.innerHTML = mergedOrders.map((ord) => {
+        const estadoActual = normalizeOrderStatus(ord.status || ord.orderStatus || "Preparando");
+        const total = Number(ord.total || 0).toFixed(2);
+        const itemsHtml = Array.isArray(ord.items)
+          ? ord.items.map((it) => `<li>${it.title || it.name || "Producto"} × ${it.qty || 1} (${Number(it.price || 0).toFixed(2)} €)</li>`).join("")
+          : `<li>${ord.productTitle || "Artículo"} × ${ord.qty || 1}</li>`;
 
-    const estadoActual = ord.status || "Preparando";
-    const total = Number(ord.total || 0).toFixed(2);
-    const itemsHtml = Array.isArray(ord.items)
-      ? ord.items.map((it) => `<li>${it.title || it.name || "Producto"} × ${it.qty || 1} (${Number(it.price || 0).toFixed(2)} €)</li>`).join("")
-      : `<li>${ord.productTitle || "Artículo"} × ${ord.qty || 1}</li>`;
+        const botonesEstado = etapas.map((etapa) => {
+          const etapaNormalizada = normalizeOrderStatus(etapa);
+          const activo = etapaNormalizada === estadoActual;
+          return `<button type="button" data-order-id="${ord.id}" data-next-status="${etapa}"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${activo ? "bg-[#f97316] text-white border-[#f97316]" : "bg-white text-gray-700 border-gray-300"}">
+            ${etapa}
+          </button>`;
+        }).join("");
 
-    const botonesEstado = etapas.map((etapa) => {
-      const activo = etapa === estadoActual;
-      return `<button type="button" data-order-id="${ord.id}" data-next-status="${etapa}"
-        class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${activo ? "bg-[#f97316] text-white border-[#f97316]" : "bg-white text-gray-700 border-gray-300"}">
-        ${etapa}
-      </button>`;
-    }).join("");
-    return `
-      <article class="p-4 rounded-xl border border-gray-200 bg-white space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="font-extrabold text-sm text-[#111827]">Pedido #${ord.orderNumber || ord.id.slice(0, 6).toUpperCase()}</div>
-          <span class="text-xs font-black text-[#f97316]">${total} €</span>
-        </div>
-        <div class="text-xs text-gray-500">Cliente: ${ord.customerName || ord.customerEmail || "Cliente online"}</div>
-        <ul class="text-xs text-gray-700 list-disc pl-4 space-y-0.5">${itemsHtml}</ul>
-        <div class="pt-2 flex flex-wrap gap-1.5">${botonesEstado}</div>
-        
-      <div class="pt-2 flex items-center gap-2">
-  <label class="text-xs font-semibold text-gray-600">Estado:</label>
-  <select
-    data-order-id="${ord.id}"
-    onchange="setSellerOrderStatus(this.dataset.orderId, this.value)"
-    class="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white"
-  >
-    <option value="Preparando" ${estadoActual === 'Preparando' || estadoActual === 'preparando' ? 'selected' : ''}>Preparando</option>
-    <option value="Enviado" ${estadoActual === 'Enviado' || estadoActual === 'enviado' ? 'selected' : ''}>Enviado</option>
-    <option value="Camino reparto" ${estadoActual === 'Camino reparto' || estadoActual === 'en_camino' ? 'selected' : ''}>En camino / Reparto</option>
-    <option value="Entregado" ${estadoActual === 'Entregado' || estadoActual === 'entregado' ? 'selected' : ''}>Entregado</option>
-  </select>
-</div>
-</article>`;
+        return `
+          <article class="p-4 rounded-xl border border-gray-200 bg-white space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-sm text-[#111827]">Pedido #${ord.orderNumber || ord.id.slice(0, 6).toUpperCase()}</div>
+              <span class="text-xs font-black text-[#f97316]">${total} €</span>
+            </div>
+            <div class="text-xs text-gray-500">Cliente: ${ord.customerName || ord.customerEmail || "Cliente online"}</div>
+            <ul class="text-xs text-gray-700 list-disc pl-4 space-y-0.5">${itemsHtml}</ul>
+            <div class="pt-2 flex flex-wrap gap-1.5">${botonesEstado}</div>
+            <div class="pt-2 flex items-center gap-2">
+              <label class="text-xs font-semibold text-gray-600">Estado:</label>
+              <select
+                data-order-id="${ord.id}"
+                onchange="setSellerOrderStatus(this.dataset.orderId, this.value)"
+                class="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white"
+              >
+                <option value="Preparando" ${estadoActual === "Preparando" ? "selected" : ""}>Preparando</option>
+                <option value="Enviado" ${estadoActual === "Enviado" ? "selected" : ""}>Enviado</option>
+                <option value="Camino reparto" ${estadoActual === "En camino" ? "selected" : ""}>En camino / Reparto</option>
+                <option value="Entregado" ${estadoActual === "Entregado" ? "selected" : ""}>Entregado</option>
+              </select>
+            </div>
+          </article>`;
+      }).join("");
 
-  }).join("");
-  
-
-}
       if (!ordersList.dataset.statusBound) {
-    ordersList.dataset.statusBound = "true";
-    ordersList.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-order-id][data-next-status]");
-      if (!btn) return;
+        ordersList.dataset.statusBound = "true";
+        ordersList.addEventListener("click", async (e) => {
+          const btn = e.target.closest("button[data-order-id][data-next-status]");
+          if (!btn) return;
 
-      const orderId = btn.dataset.orderId;
-      const nextStatus = btn.dataset.nextStatus;
-      if (!orderId || !nextStatus) return;
+          const orderId = btn.dataset.orderId;
+          const nextStatus = btn.dataset.nextStatus;
+          if (!orderId || !nextStatus) return;
 
-      btn.disabled = true;
-      try {
-        const cleanStatus = await setOrderStatusDirect(orderId, nextStatus);
-
-        // Actualiza en memoria si existe sellerOrders / syncedList y re-renderiza al instante
-        if (Array.isArray(typeof sellerOrders !== "undefined" ? sellerOrders : null)) {
-          sellerOrders = sellerOrders.map((o) =>
-            o.id === orderId ? { ...o, status: cleanStatus, orderStatus: cleanStatus } : o
-          );
-        }
-        if (typeof renderSellerOrders === "function") {
-          renderSellerOrders();
-        }
-      } catch (err) {
-        console.error("No se pudo actualizar el estado del pedido:", err);
-        btn.disabled = false;
+          btn.disabled = true;
+          try {
+            const cleanStatus = await setOrderStatusDirect(orderId, nextStatus);
+            applyLocalOrderStatus(orderId, cleanStatus);
+          } catch (err) {
+            console.error("No se pudo actualizar el estado del pedido:", err);
+            btn.disabled = false;
+          }
+        });
       }
-    });
-  }
+    }
+
 
     // Feed público separado para que tu archivo de tienda online lea los productos en vivo
     function subscribePublicStoreFeed() {
