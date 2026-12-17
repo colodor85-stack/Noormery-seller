@@ -1385,16 +1385,25 @@
       const syncedList = typeof getSyncedStoreOrders === "function" ? getSyncedStoreOrders() : [];
       const currentSellerId = currentSeller?.uid || currentSeller?.id || "";
 
-      const mergedOrders = [...sellerOrders];
+            const rawMergedOrders = [...sellerOrders];
       syncedList.forEach((sOrd) => {
         const belongsToSeller = !sOrd.sellerId || !currentSellerId || sOrd.sellerId === currentSellerId;
-        const alreadyExists = mergedOrders.some(
-          (o) => (o.id && sOrd.id && o.id === sOrd.id) || (o.orderNumber && sOrd.orderNumber && o.orderNumber === sOrd.orderNumber)
+        const sOrdRef = sOrd.orderNumber || sOrd.code || "";
+        const alreadyExists = rawMergedOrders.some(
+          (o) =>
+            (o.id && sOrd.id && o.id === sOrd.id) ||
+            (o.orderNumber && sOrdRef && o.orderNumber === sOrdRef) ||
+            (o.code && sOrdRef && o.code === sOrdRef)
         );
         if (belongsToSeller && !alreadyExists) {
-          mergedOrders.push(sOrd);
+          rawMergedOrders.push(sOrd);
         }
       });
+
+      const mergedOrders =
+        typeof sortOrdersNewestFirst === "function"
+          ? sortOrdersNewestFirst(rawMergedOrders)
+          : rawMergedOrders;
 
       if (!mergedOrders.length) {
         ordersList.innerHTML = `
@@ -1525,6 +1534,13 @@
     }
 
     subscribePublicOrdersFeed();
+    
+          window.addEventListener("noormery:store-orders-updated", () => {
+        if (typeof renderSellerOrders === "function") {
+          renderSellerOrders();
+        }
+      });
+
   </script>
 
 </body>
