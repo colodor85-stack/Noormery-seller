@@ -1381,29 +1381,45 @@
       const ordersList = document.getElementById("orders-list");
       if (!ordersList) return;
 
-      const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
-      const syncedList = typeof getSyncedStoreOrders === "function" ? getSyncedStoreOrders() : [];
-      const currentSellerId = currentSeller?.uid || currentSeller?.id || "";
+      const syncedList = Array.isArray(window.NoorMeryStoreOrdersFeed?.orders)
+  ? window.NoorMeryStoreOrdersFeed.orders
+  : [];
+const currentSellerId = currentSeller?.uid || currentSeller?.id || "";
 
-            const rawMergedOrders = [...sellerOrders];
-      syncedList.forEach((sOrd) => {
-        const belongsToSeller = !sOrd.sellerId || !currentSellerId || sOrd.sellerId === currentSellerId;
-        const sOrdRef = sOrd.orderNumber || sOrd.code || "";
-        const alreadyExists = rawMergedOrders.some(
-          (o) =>
-            (o.id && sOrd.id && o.id === sOrd.id) ||
-            (o.orderNumber && sOrdRef && o.orderNumber === sOrdRef) ||
-            (o.code && sOrdRef && o.code === sOrdRef)
-        );
-        if (belongsToSeller && !alreadyExists) {
-          rawMergedOrders.push(sOrd);
-        }
-      });
+const rawMergedOrders = [...sellerOrders];
+syncedList.forEach((sOrd) => {
+  const itemSellerId = Array.isArray(sOrd.items) ? sOrd.items.find((i) => i.sellerId)?.sellerId : "";
+  const belongsToSeller =
+    !currentSellerId ||
+    sOrd.sellerId === currentSellerId ||
+    itemSellerId === currentSellerId ||
+    !sOrd.sellerId;
 
-      const mergedOrders =
-        typeof sortOrdersNewestFirst === "function"
-          ? sortOrdersNewestFirst(rawMergedOrders)
-          : rawMergedOrders;
+  const sOrdRef = sOrd.orderNumber || sOrd.code || "";
+  const alreadyExists = rawMergedOrders.some(
+    (o) =>
+      (o.id && sOrd.id && o.id === sOrd.id) ||
+      (o.orderNumber && sOrdRef && o.orderNumber === sOrdRef) ||
+      (o.code && sOrdRef && o.code === sOrdRef)
+  );
+  if (belongsToSeller && !alreadyExists) {
+    rawMergedOrders.push(sOrd);
+  }
+});
+
+const getTime = (item) => {
+  const raw = item?.createdAt || item?.updatedAt || item?.date || item?.timestamp || 0;
+  if (typeof raw === "number") return raw;
+  if (raw && typeof raw.toMillis === "function") return raw.toMillis();
+  if (raw && typeof raw.seconds === "number") return raw.seconds * 1000;
+  const parsed = Date.parse(String(raw || ""));
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
+
+const mergedOrders = [...rawMergedOrders].sort((a, b) => getTime(b) - getTime(a));
+const badge = document.getElementById("tab-count-pedidos");
+if (badge) badge.textContent = String(mergedOrders.length);
+
 
       if (!mergedOrders.length) {
         ordersList.innerHTML = `
