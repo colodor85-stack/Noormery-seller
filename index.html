@@ -1430,6 +1430,7 @@ if (badge) badge.textContent = String(mergedOrders.length);
       }
 
             try {
+          const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
         ordersList.innerHTML = mergedOrders.map((ord) => {
           const estadoActual = normalizeOrderStatus(ord.status || ord.orderStatus || "Preparando");
           const total = Number(ord.total ?? ord.amount ?? 0).toFixed(2);
