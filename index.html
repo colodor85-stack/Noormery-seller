@@ -1429,46 +1429,58 @@ if (badge) badge.textContent = String(mergedOrders.length);
         return;
       }
 
-      ordersList.innerHTML = mergedOrders.map((ord) => {
-        const estadoActual = normalizeOrderStatus(ord.status || ord.orderStatus || "Preparando");
-        const total = Number(ord.total || 0).toFixed(2);
-        const itemsHtml = Array.isArray(ord.items)
-          ? ord.items.map((it) => `<li>${it.title || it.name || "Producto"} × ${it.qty || 1} (${Number(it.price || 0).toFixed(2)} €)</li>`).join("")
-          : `<li>${ord.productTitle || "Artículo"} × ${ord.qty || 1}</li>`;
+            try {
+        ordersList.innerHTML = mergedOrders.map((ord) => {
+          const estadoActual = normalizeOrderStatus(ord.status || ord.orderStatus || "Preparando");
+          const total = Number(ord.total ?? ord.amount ?? 0).toFixed(2);
+          const orderRef =
+            ord.orderNumber ||
+            ord.code ||
+            (ord.id ? String(ord.id).slice(0, 6).toUpperCase() : "SIN-REF");
+          const safeOrderId = ord.id || orderRef;
 
-        const botonesEstado = etapas.map((etapa) => {
-          const etapaNormalizada = normalizeOrderStatus(etapa);
-          const activo = etapaNormalizada === estadoActual;
-          return `<button type="button" data-order-id="${ord.id}" data-next-status="${etapa}"
-            class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${activo ? "bg-[#f97316] text-white border-[#f97316]" : "bg-white text-gray-700 border-gray-300"}">
-            ${etapa}
-          </button>`;
+          const itemsHtml = Array.isArray(ord.items)
+            ? ord.items.map((it) => `<li>${it.title || it.name || "Producto"} × ${it.qty || 1} (${Number(it.price || 0).toFixed(2)} €)</li>`).join("")
+            : `<li>${ord.productTitle || "Artículo"} × ${ord.qty || 1}</li>`;
+
+          const botonesEstado = etapas.map((etapa) => {
+            const etapaNormalizada = normalizeOrderStatus(etapa);
+            const activo = etapaNormalizada === estadoActual;
+            return `<button type="button" data-order-id="${safeOrderId}" data-next-status="${etapa}"
+              class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${activo ? "bg-[#f97316] text-white border-[#f97316]" : "bg-white text-gray-700 border-gray-300"}">
+              ${etapa}
+            </button>`;
+          }).join("");
+
+          return `
+            <article class="p-4 rounded-xl border border-gray-200 bg-white space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-extrabold text-sm text-[#111827]">Pedido #${orderRef}</div>
+                <span class="text-xs font-black text-[#f97316]">${total} €</span>
+              </div>
+              <div class="text-xs text-gray-500">Cliente: ${ord.customerName || ord.customerEmail || "Cliente online"}</div>
+              <ul class="text-xs text-gray-700 list-disc pl-4 space-y-0.5">${itemsHtml}</ul>
+              <div class="pt-2 flex flex-wrap gap-1.5">${botonesEstado}</div>
+              <div class="pt-2 flex items-center gap-2">
+                <label class="text-xs font-semibold text-gray-600">Estado:</label>
+                <select
+                  data-order-id="${safeOrderId}"
+                  onchange="setSellerOrderStatus(this.dataset.orderId, this.value)"
+                  class="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white"
+                >
+                  <option value="Preparando" ${estadoActual === "Preparando" ? "selected" : ""}>Preparando</option>
+                  <option value="Enviado" ${estadoActual === "Enviado" ? "selected" : ""}>Enviado</option>
+                  <option value="Camino reparto" ${estadoActual === "En camino" ? "selected" : ""}>En camino / Reparto</option>
+                  <option value="Entregado" ${estadoActual === "Entregado" ? "selected" : ""}>Entregado</option>
+                </select>
+              </div>
+            </article>`;
         }).join("");
+      } catch (err) {
+        console.error("Error renderizando pedidos:", err);
+        ordersList.innerHTML = `<div class="p-4 rounded-xl border border-red-200 text-xs text-red-700">Error al mostrar pedidos: ${err.message}</div>`;
+      }
 
-        return `
-          <article class="p-4 rounded-xl border border-gray-200 bg-white space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-extrabold text-sm text-[#111827]">Pedido #${ord.orderNumber || ord.id.slice(0, 6).toUpperCase()}</div>
-              <span class="text-xs font-black text-[#f97316]">${total} €</span>
-            </div>
-            <div class="text-xs text-gray-500">Cliente: ${ord.customerName || ord.customerEmail || "Cliente online"}</div>
-            <ul class="text-xs text-gray-700 list-disc pl-4 space-y-0.5">${itemsHtml}</ul>
-            <div class="pt-2 flex flex-wrap gap-1.5">${botonesEstado}</div>
-            <div class="pt-2 flex items-center gap-2">
-              <label class="text-xs font-semibold text-gray-600">Estado:</label>
-              <select
-                data-order-id="${ord.id}"
-                onchange="setSellerOrderStatus(this.dataset.orderId, this.value)"
-                class="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white"
-              >
-                <option value="Preparando" ${estadoActual === "Preparando" ? "selected" : ""}>Preparando</option>
-                <option value="Enviado" ${estadoActual === "Enviado" ? "selected" : ""}>Enviado</option>
-                <option value="Camino reparto" ${estadoActual === "En camino" ? "selected" : ""}>En camino / Reparto</option>
-                <option value="Entregado" ${estadoActual === "Entregado" ? "selected" : ""}>Entregado</option>
-              </select>
-            </div>
-          </article>`;
-      }).join("");
 
       if (!ordersList.dataset.statusBound) {
         ordersList.dataset.statusBound = "true";
