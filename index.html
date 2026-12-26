@@ -1264,6 +1264,33 @@
         btn.textContent = "Guardar producto";
       }
     });
+      function orderBelongsToCurrentSeller(ord, seller) {
+  if (!seller) return false;
+  const candidates = [
+    seller.uid,
+    seller.id,
+    seller.sellerId,
+    seller.storeSlug,
+    seller.storeName,
+    "Colmor"
+  ]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase());
+
+  const orderIds = [
+    ord.sellerId,
+    ord.storeId,
+    ord.storeSlug,
+    ord.storeName,
+    ...(Array.isArray(ord.items) ? ord.items.map((it) => it?.sellerId || it?.storeId || it?.storeName) : [])
+  ]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase());
+
+  // Si el pedido no trae ningún identificador de vendedor, lo mostramos para no perderlo
+  if (!orderIds.length) return true;
+  return orderIds.some((id) => candidates.includes(id));
+}
 
     // Escucha en tiempo real de productos del vendedor
     function subscribeSellerProducts(sellerId) {
@@ -1349,15 +1376,22 @@
     }
         // Escucha en tiempo real y renderizado de pedidos del vendedor
     function subscribeSellerOrders(sellerId) {
-      if (unsubscribeSellerOrders) unsubscribeSellerOrders();
-      const q = query(collection(db, "orders"), where("sellerId", "==", sellerId));
-      unsubscribeSellerOrders = onSnapshot(q, (snap) => {
-        sellerOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        const badge = document.getElementById("tab-count-pedidos");
-        if (badge) badge.textContent = String(sellerOrders.length);
-        renderSellerOrders();
-      });
+  if (unsubscribeSellerOrders) unsubscribeSellerOrders();
+  const q = query(collection(db, "orders"), where("sellerId", "==", sellerId));
+  unsubscribeSellerOrders = onSnapshot(
+    q,
+    (snap) => {
+      sellerOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const badge = document.getElementById("tab-count-pedidos");
+      if (badge) badge.textContent = String(sellerOrders.length);
+      renderSellerOrders();
+    },
+    (err) => {
+      console.error("Error escuchando orders del vendedor:", err);
     }
+  );
+}
+
 
     function applyLocalOrderStatus(orderId, cleanStatus) {
       sellerOrders = sellerOrders.map((o) =>
@@ -1388,12 +1422,7 @@ const currentSellerId = currentSeller?.uid || currentSeller?.id || "";
 
 const rawMergedOrders = [...sellerOrders];
 syncedList.forEach((sOrd) => {
-  const itemSellerId = Array.isArray(sOrd.items) ? sOrd.items.find((i) => i.sellerId)?.sellerId : "";
-  const belongsToSeller =
-    !currentSellerId ||
-    sOrd.sellerId === currentSellerId ||
-    itemSellerId === currentSellerId ||
-    !sOrd.sellerId;
+        const belongsToSeller = orderBelongsToCurrentSeller(sOrd, currentSeller);
 
   const sOrdRef = sOrd.orderNumber || sOrd.code || "";
   const alreadyExists = rawMergedOrders.some(
