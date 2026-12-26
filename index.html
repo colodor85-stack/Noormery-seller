@@ -1377,11 +1377,12 @@
         // Escucha en tiempo real y renderizado de pedidos del vendedor
     function subscribeSellerOrders(sellerId) {
   if (unsubscribeSellerOrders) unsubscribeSellerOrders();
-  const q = query(collection(db, "orders"), where("sellerId", "==", sellerId));
   unsubscribeSellerOrders = onSnapshot(
-    q,
+    collection(db, "orders"),
     (snap) => {
-      sellerOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      sellerOrders = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((ord) => orderBelongsToCurrentSeller(ord, currentSeller));
       const badge = document.getElementById("tab-count-pedidos");
       if (badge) badge.textContent = String(sellerOrders.length);
       renderSellerOrders();
@@ -1391,7 +1392,6 @@
     }
   );
 }
-
 
     function applyLocalOrderStatus(orderId, cleanStatus) {
       sellerOrders = sellerOrders.map((o) =>
