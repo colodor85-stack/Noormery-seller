@@ -1436,16 +1436,21 @@ syncedList.forEach((sOrd) => {
   }
 });
 
-const getTime = (item) => {
-  const raw = item?.createdAt || item?.updatedAt || item?.date || item?.timestamp || 0;
+const getOrderSortKey = (item) => {
+  const raw = item?.createdAt || item?.updatedAt || item?.syncedAt || item?.date || item?.timestamp || 0;
   if (typeof raw === "number") return raw;
   if (raw && typeof raw.toMillis === "function") return raw.toMillis();
   if (raw && typeof raw.seconds === "number") return raw.seconds * 1000;
   const parsed = Date.parse(String(raw || ""));
-  return Number.isNaN(parsed) ? 0 : parsed;
+  if (!Number.isNaN(parsed)) return parsed;
+  // Respaldo: extraer números de NM-345973 si no hay fecha válida
+  const ref = String(item?.orderNumber || item?.code || "");
+  const digits = Number(ref.replace(/\D+/g, "")) || 0;
+  return digits;
 };
 
-const mergedOrders = [...rawMergedOrders].sort((a, b) => getTime(b) - getTime(a));
+
+const mergedOrders = [...rawMergedOrders].sort((a, b) => getOrderSortKey(b) - getOrderSortKey(a));
 const badge = document.getElementById("tab-count-pedidos");
 if (badge) badge.textContent = String(mergedOrders.length);
 
