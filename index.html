@@ -728,27 +728,28 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-      function normalizeOrderStatus(rawStatus = "") {
-    const s = String(rawStatus).trim().toLowerCase();
-    if (["entregado", "delivered", "completado"].includes(s)) return "Entregado";
-    if (["en camino", "reparto", "en reparto", "camino reparto", "out_for_delivery"].includes(s)) return "En camino";
-    if (["enviado", "shipped"].includes(s)) return "Enviado";
-    return "Preparando";
-  }
 
-  async function setOrderStatusDirect(orderId, nextStatus) {
-    const cleanStatus = normalizeOrderStatus(nextStatus);
-    const orderRef = doc(db, "orders", orderId);
+    function normalizeOrderStatus(rawStatus = "") {
+      const s = String(rawStatus).trim().toLowerCase();
+      if (["entregado", "delivered", "completado"].includes(s)) return "Entregado";
+      if (["en camino", "reparto", "en reparto", "camino reparto", "out_for_delivery"].includes(s)) return "En camino";
+      if (["enviado", "shipped"].includes(s)) return "Enviado";
+      return "Preparando";
+    }
 
-    await updateDoc(orderRef, {
-      status: cleanStatus,
-      orderStatus: cleanStatus,
-      updatedAt: serverTimestamp(),
-      ...(cleanStatus === "Entregado" ? { deliveredAt: serverTimestamp() } : {})
-    });
+    async function setOrderStatusDirect(orderId, nextStatus) {
+      const cleanStatus = normalizeOrderStatus(nextStatus);
+      const orderRef = doc(db, "orders", orderId);
 
-    return cleanStatus;
-  }
+      await updateDoc(orderRef, {
+        status: cleanStatus,
+        orderStatus: cleanStatus,
+        updatedAt: serverTimestamp(),
+        ...(cleanStatus === "Entregado" ? { deliveredAt: serverTimestamp() } : {})
+      });
+
+      return cleanStatus;
+    }
 
     const STORE_FEED_STORAGE_KEY = "noormery_online_store_products_v1";
 
@@ -1264,33 +1265,34 @@
         btn.textContent = "Guardar producto";
       }
     });
-      function orderBelongsToCurrentSeller(ord, seller) {
-  if (!seller) return false;
-  const candidates = [
-    seller.uid,
-    seller.id,
-    seller.sellerId,
-    seller.storeSlug,
-    seller.storeName,
-    "Colmor"
-  ]
-    .filter(Boolean)
-    .map((v) => String(v).trim().toLowerCase());
 
-  const orderIds = [
-    ord.sellerId,
-    ord.storeId,
-    ord.storeSlug,
-    ord.storeName,
-    ...(Array.isArray(ord.items) ? ord.items.map((it) => it?.sellerId || it?.storeId || it?.storeName) : [])
-  ]
-    .filter(Boolean)
-    .map((v) => String(v).trim().toLowerCase());
+    function orderBelongsToCurrentSeller(ord, seller) {
+      if (!seller) return false;
+      const candidates = [
+        seller.uid,
+        seller.id,
+        seller.sellerId,
+        seller.storeSlug,
+        seller.storeName,
+        "Colmor"
+      ]
+        .filter(Boolean)
+        .map((v) => String(v).trim().toLowerCase());
 
-  // Si el pedido no trae ningún identificador de vendedor, lo mostramos para no perderlo
-  if (!orderIds.length) return true;
-  return orderIds.some((id) => candidates.includes(id));
-}
+      const orderIds = [
+        ord.sellerId,
+        ord.storeId,
+        ord.storeSlug,
+        ord.storeName,
+        ...(Array.isArray(ord.items) ? ord.items.map((it) => it?.sellerId || it?.storeId || it?.storeName) : [])
+      ]
+        .filter(Boolean)
+        .map((v) => String(v).trim().toLowerCase());
+
+      // Si el pedido no trae ningún identificador de vendedor, lo mostramos para no perderlo
+      if (!orderIds.length) return true;
+      return orderIds.some((id) => candidates.includes(id));
+    }
 
     // Escucha en tiempo real de productos del vendedor
     function subscribeSellerProducts(sellerId) {
@@ -1374,24 +1376,25 @@
         productsList.appendChild(card);
       });
     }
-        // Escucha en tiempo real y renderizado de pedidos del vendedor
+
+    // Escucha en tiempo real y renderizado de pedidos del vendedor
     function subscribeSellerOrders(sellerId) {
-  if (unsubscribeSellerOrders) unsubscribeSellerOrders();
-  unsubscribeSellerOrders = onSnapshot(
-    collection(db, "orders"),
-    (snap) => {
-      sellerOrders = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((ord) => orderBelongsToCurrentSeller(ord, currentSeller));
-      const badge = document.getElementById("tab-count-pedidos");
-      if (badge) badge.textContent = String(sellerOrders.length);
-      renderSellerOrders();
-    },
-    (err) => {
-      console.error("Error escuchando orders del vendedor:", err);
+      if (unsubscribeSellerOrders) unsubscribeSellerOrders();
+      unsubscribeSellerOrders = onSnapshot(
+        collection(db, "orders"),
+        (snap) => {
+          sellerOrders = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((ord) => orderBelongsToCurrentSeller(ord, currentSeller));
+          const badge = document.getElementById("tab-count-pedidos");
+          if (badge) badge.textContent = String(sellerOrders.length);
+          renderSellerOrders();
+        },
+        (err) => {
+          console.error("Error escuchando orders del vendedor:", err);
+        }
+      );
     }
-  );
-}
 
     function applyLocalOrderStatus(orderId, cleanStatus) {
       sellerOrders = sellerOrders.map((o) =>
@@ -1411,49 +1414,79 @@
       }
     };
 
+    function getOrderTimestampMs(item) {
+      const candidates = [
+        item?.createdAt,
+        item?.updatedAt,
+        item?.syncedAt,
+        item?.deliveredAt,
+        item?.date,
+        item?.timestamp
+      ];
+
+      for (const raw of candidates) {
+        if (!raw) continue;
+        if (typeof raw === "number" && Number.isFinite(raw)) {
+          return raw < 1e12 ? raw * 1000 : raw;
+        }
+        if (typeof raw === "object") {
+          if (typeof raw.toMillis === "function") return raw.toMillis();
+          if (typeof raw.seconds === "number") return raw.seconds * 1000;
+        }
+        const parsed = Date.parse(String(raw).trim());
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      return 0;
+    }
+
+    function getOrderCodeNumber(item) {
+      const ref = String(item?.orderNumber || item?.code || item?.id || "");
+      const match = ref.match(/(\d{4,})/);
+      return match ? Number(match[1]) : 0;
+    }
+
     function renderSellerOrders() {
       const ordersList = document.getElementById("orders-list");
       if (!ordersList) return;
 
       const syncedList = Array.isArray(window.NoorMeryStoreOrdersFeed?.orders)
-  ? window.NoorMeryStoreOrdersFeed.orders
-  : [];
-const currentSellerId = currentSeller?.uid || currentSeller?.id || "";
+        ? window.NoorMeryStoreOrdersFeed.orders
+        : [];
 
-const rawMergedOrders = [...sellerOrders];
-syncedList.forEach((sOrd) => {
-        const belongsToSeller = orderBelongsToCurrentSeller(sOrd, currentSeller);
+      const mergedMap = new Map();
 
-  const sOrdRef = sOrd.orderNumber || sOrd.code || "";
-  const alreadyExists = rawMergedOrders.some(
-    (o) =>
-      (o.id && sOrd.id && o.id === sOrd.id) ||
-      (o.orderNumber && sOrdRef && o.orderNumber === sOrdRef) ||
-      (o.code && sOrdRef && o.code === sOrdRef)
-  );
-  if (belongsToSeller && !alreadyExists) {
-    rawMergedOrders.push(sOrd);
-  }
-});
+      const addOrder = (ord) => {
+        if (!ord || !orderBelongsToCurrentSeller(ord, currentSeller)) return;
+        const refKey = String(ord.orderNumber || ord.code || "").trim().toUpperCase();
+        const key = refKey || String(ord.id || "");
+        if (!key) return;
 
-const getOrderSortKey = (item) => {
-  const raw = item?.createdAt || item?.updatedAt || item?.syncedAt || item?.date || item?.timestamp || 0;
-  if (typeof raw === "number") return raw;
-  if (raw && typeof raw.toMillis === "function") return raw.toMillis();
-  if (raw && typeof raw.seconds === "number") return raw.seconds * 1000;
-  const parsed = Date.parse(String(raw || ""));
-  if (!Number.isNaN(parsed)) return parsed;
-  // Respaldo: extraer números de NM-345973 si no hay fecha válida
-  const ref = String(item?.orderNumber || item?.code || "");
-  const digits = Number(ref.replace(/\D+/g, "")) || 0;
-  return digits;
-};
+        const prev = mergedMap.get(key);
+        if (!prev) {
+          mergedMap.set(key, ord);
+        } else {
+          const prevTs = getOrderTimestampMs(prev);
+          const nextTs = getOrderTimestampMs(ord);
+          mergedMap.set(key, {
+            ...prev,
+            ...ord,
+            id: ord.id || prev.id,
+            createdAt: nextTs >= prevTs ? (ord.createdAt || prev.createdAt) : (prev.createdAt || ord.createdAt)
+          });
+        }
+      };
 
+      sellerOrders.forEach(addOrder);
+      syncedList.forEach(addOrder);
 
-const mergedOrders = [...rawMergedOrders].sort((a, b) => getOrderSortKey(b) - getOrderSortKey(a));
-const badge = document.getElementById("tab-count-pedidos");
-if (badge) badge.textContent = String(mergedOrders.length);
+      const mergedOrders = Array.from(mergedMap.values()).sort((a, b) => {
+        const tsDiff = getOrderTimestampMs(b) - getOrderTimestampMs(a);
+        if (tsDiff !== 0) return tsDiff;
+        return getOrderCodeNumber(b) - getOrderCodeNumber(a);
+      });
 
+      const badge = document.getElementById("tab-count-pedidos");
+      if (badge) badge.textContent = String(mergedOrders.length);
 
       if (!mergedOrders.length) {
         ordersList.innerHTML = `
@@ -1463,8 +1496,8 @@ if (badge) badge.textContent = String(mergedOrders.length);
         return;
       }
 
-            try {
-          const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
+      try {
+        const etapas = ["Preparando", "Enviado", "Camino reparto", "Entregado"];
         ordersList.innerHTML = mergedOrders.map((ord) => {
           const estadoActual = normalizeOrderStatus(ord.status || ord.orderStatus || "Preparando");
           const total = Number(ord.total ?? ord.amount ?? 0).toFixed(2);
@@ -1516,7 +1549,6 @@ if (badge) badge.textContent = String(mergedOrders.length);
         ordersList.innerHTML = `<div class="p-4 rounded-xl border border-red-200 text-xs text-red-700">Error al mostrar pedidos: ${err.message}</div>`;
       }
 
-
       if (!ordersList.dataset.statusBound) {
         ordersList.dataset.statusBound = "true";
         ordersList.addEventListener("click", async (e) => {
@@ -1538,7 +1570,6 @@ if (badge) badge.textContent = String(mergedOrders.length);
         });
       }
     }
-
 
     // Feed público separado para que tu archivo de tienda online lea los productos en vivo
     function subscribePublicStoreFeed() {
@@ -1568,42 +1599,11 @@ if (badge) badge.textContent = String(mergedOrders.length);
 
     subscribePublicStoreFeed();
 
-    const STORE_ORDERS_STORAGE_KEY = "noormery_online_store_orders_v1";
-    let unsubscribePublicOrders = null;
-
-    function subscribePublicOrdersFeed() {
-      if (unsubscribePublicOrders) unsubscribePublicOrders();
-      unsubscribePublicOrders = onSnapshot(collection(db, "orders"), (snap) => {
-        const publicOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-
-        window.NoorMeryStoreOrdersFeed = {
-          orders: publicOrders,
-          byId(orderId) {
-            return publicOrders.find((o) => o.id === orderId || o.orderNumber === orderId) || null;
-          },
-          bySellerId(sellerId) {
-            return publicOrders.filter((o) => o.sellerId === sellerId);
-          }
-        };
-
-        try {
-          localStorage.setItem(STORE_ORDERS_STORAGE_KEY, JSON.stringify(publicOrders));
-        } catch (e) {}
-
-        window.dispatchEvent(new CustomEvent("noormery:store-orders-updated", {
-          detail: { orders: publicOrders }
-        }));
-      });
-    }
-
-    subscribePublicOrdersFeed();
-    
-          window.addEventListener("noormery:store-orders-updated", () => {
-        if (typeof renderSellerOrders === "function") {
-          renderSellerOrders();
-        }
-      });
-
+    window.addEventListener("noormery:store-orders-updated", () => {
+      if (typeof renderSellerOrders === "function") {
+        renderSellerOrders();
+      }
+    });
   </script>
 
 </body>
