@@ -1267,32 +1267,40 @@
     });
 
     function orderBelongsToCurrentSeller(ord, seller) {
-      if (!seller) return false;
-      const candidates = [
-        seller.uid,
-        seller.id,
-        seller.sellerId,
-        seller.storeSlug,
-        seller.storeName,
-        "Colmor"
-      ]
-        .filter(Boolean)
-        .map((v) => String(v).trim().toLowerCase());
+  if (!ord || !seller) return false;
 
-      const orderIds = [
-        ord.sellerId,
-        ord.storeId,
-        ord.storeSlug,
-        ord.storeName,
-        ...(Array.isArray(ord.items) ? ord.items.map((it) => it?.sellerId || it?.storeId || it?.storeName) : [])
-      ]
-        .filter(Boolean)
-        .map((v) => String(v).trim().toLowerCase());
+  const candidates = [
+    seller.uid,
+    seller.id,
+    seller.sellerId,
+    seller.storeSlug,
+    seller.storeName
+  ]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase());
 
-      // Si el pedido no trae ningún identificador de vendedor, lo mostramos para no perderlo
-      if (!orderIds.length) return true;
-      return orderIds.some((id) => candidates.includes(id));
-    }
+  const orderIds = [
+    ord.sellerId,
+    ord.storeId,
+    ord.storeSlug,
+    ord.storeName,
+    ...(Array.isArray(ord.items)
+      ? ord.items.flatMap((it) => [it?.sellerId, it?.storeId, it?.storeSlug, it?.storeName])
+      : [])
+  ]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase());
+
+  // Si el pedido no trae ningún identificador de vendedor, lo mostramos para no perderlo
+  if (!orderIds.length) return true;
+
+  // Coincidencia directa o por sufijo en IDs tipo NM-123456_uid
+  if (orderIds.some((id) => candidates.includes(id))) return true;
+
+  const docId = String(ord.id || "").toLowerCase();
+  return candidates.some((c) => c.length >= 4 && docId.endsWith("_" + c));
+}
+
 
     // Escucha en tiempo real de productos del vendedor
     function subscribeSellerProducts(sellerId) {
@@ -1390,10 +1398,18 @@
           if (badge) badge.textContent = String(sellerOrders.length);
           renderSellerOrders();
         },
-        (err) => {
-          console.error("Error escuchando orders del vendedor:", err);
+              },
+      (err) => {
+        console.error("Error escuchando orders del vendedor:", err);
+        const ordersList = document.getElementById("orders-list");
+        if (ordersList) {
+          ordersList.innerHTML = `
+            <div class="p-4 rounded-xl border border-red-200 bg-red-50 text-xs text-red-700">
+              No se pudieron cargar los pedidos desde Firestore: ${err.message || err.code}
+            </div>`;
         }
-      );
+      }
+    );
     }
 
     function applyLocalOrderStatus(orderId, cleanStatus) {
