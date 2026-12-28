@@ -1398,7 +1398,6 @@
           if (badge) badge.textContent = String(sellerOrders.length);
           renderSellerOrders();
         },
-              },
       (err) => {
         console.error("Error escuchando orders del vendedor:", err);
         const ordersList = document.getElementById("orders-list");
