@@ -1387,30 +1387,32 @@
 
     // Escucha en tiempo real y renderizado de pedidos del vendedor
     function subscribeSellerOrders(sellerId) {
-      if (unsubscribeSellerOrders) unsubscribeSellerOrders();
-      unsubscribeSellerOrders = onSnapshot(
-        collection(db, "orders"),
-        (snap) => {
-          sellerOrders = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .filter((ord) => orderBelongsToCurrentSeller(ord, currentSeller));
-          const badge = document.getElementById("tab-count-pedidos");
-          if (badge) badge.textContent = String(sellerOrders.length);
-          renderSellerOrders();
-        },
-      (err) => {
-        console.error("Error escuchando orders del vendedor:", err);
-        const ordersList = document.getElementById("orders-list");
-        if (ordersList) {
-          ordersList.innerHTML = `
-            <div class="p-4 rounded-xl border border-red-200 bg-red-50 text-xs text-red-700">
-              No se pudieron cargar los pedidos desde Firestore: ${err.message || err.code}
-            </div>`;
-        }
-      }
-    );
-    }
+  if (unsubscribeSellerOrders) unsubscribeSellerOrders();
+  if (!sellerId) return;
 
+  const q = query(collection(db, "orders"), where("sellerId", "==", sellerId));
+  unsubscribeSellerOrders = onSnapshot(
+    q,
+    (snap) => {
+      sellerOrders = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((ord) => orderBelongsToCurrentSeller(ord, currentSeller));
+      const badge = document.getElementById("tab-count-pedidos");
+      if (badge) badge.textContent = String(sellerOrders.length);
+      renderSellerOrders();
+    },
+    (err) => {
+      console.error("Error escuchando orders del vendedor:", err);
+      const ordersList = document.getElementById("orders-list");
+      if (ordersList) {
+        ordersList.innerHTML = `
+          <div class="p-4 rounded-xl border border-red-200 bg-red-50 text-xs text-red-700">
+            No se pudieron cargar los pedidos desde Firestore: ${err.message || err.code}
+          </div>`;
+      }
+    }
+  );
+}
     function applyLocalOrderStatus(orderId, cleanStatus) {
       sellerOrders = sellerOrders.map((o) =>
         o.id === orderId ? { ...o, status: cleanStatus, orderStatus: cleanStatus } : o
