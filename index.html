@@ -1091,6 +1091,13 @@
         reader.readAsDataURL(file);
       });
     }
+function getPhotoSrc(item) {
+  if (!item) return "";
+  if (typeof item === "string") return item;
+  if (item.type === "url") return item.url || "";
+  if (item.type === "blob") return item.previewUrl || "";
+  return "";
+}
 
     function updatePhotosUI() {
       prodPhotosCounter.textContent = `${selectedPhotos.length} / 12 fotos`;
@@ -1100,10 +1107,12 @@
 
       prodPhotosPreview.innerHTML = "";
       selectedPhotos.forEach((src, idx) => {
-        const wrap = document.createElement("div");
-        wrap.className = "relative rounded-lg overflow-hidden border border-gray-200 aspect-square bg-gray-100";
-        wrap.innerHTML = `
-          <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+  const imgSrc = getPhotoSrc(src);
+  const wrap = document.createElement("div");
+  wrap.className = "relative rounded-lg overflow-hidden border border-gray-200 aspect-square bg-gray-100";
+  wrap.innerHTML = `
+    <img src="${imgSrc}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+
           <button type="button" data-remove-photo="${idx}" class="absolute top-1 right-1 bg-black/75 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center cursor-pointer">
             ×
           </button>
@@ -1169,7 +1178,13 @@
       document.getElementById("prod-colors").value = Array.isArray(prod?.colors) ? prod.colors.join(", ") : (prod?.colors || "");
       document.getElementById("prod-publish-online").checked = prod ? prod.publishedOnline !== false : true;
 
-      selectedPhotos = Array.isArray(prod?.images) ? prod.images.slice(0, 12) : [];
+      selectedPhotos = Array.isArray(prod?.images)
+  ? prod.images
+      .slice(0, 12)
+      .map((src) => (typeof src === "string" && (src.startsWith("http") || src.startsWith("data:")) ? src : null))
+      .filter(Boolean)
+  : [];
+
       updatePhotosUI();
       productFormBox.scrollIntoView({ behavior: "smooth" });
     }
@@ -1606,8 +1621,12 @@
         };
 
         try {
-          localStorage.setItem(STORE_FEED_STORAGE_KEY, JSON.stringify(publicProducts));
-        } catch (e) {}
+  const lightFeed = publicProducts.map(({ id, title, price, salePrice, storeSlug, category, stock }) => ({
+    id, title, price, salePrice, storeSlug, category, stock
+  }));
+  localStorage.setItem(STORE_FEED_STORAGE_KEY, JSON.stringify(lightFeed));
+} catch (e) {}
+
 
         window.dispatchEvent(new CustomEvent("noormery:store-products-updated", {
           detail: { products: publicProducts }
